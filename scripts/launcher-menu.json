@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "menu-launcher 单一清单源（v1.79.5 起）：菜单渲染自本文件，不在清单的条目不出现；check-template advisory 校验 target / source 指向存在。解析约束：每个条目必须单行 {} 且字段顺序固定 key,type,title,(target,runner,args|source,brief),scope（bash 侧无 JSON 解析器，按行解析）；值内禁用双引号与换行（中文引号用「」）。scope：all=模板仓与派生仓都显示；maintainer=仅模板仓（以 MAINTAINERS.md 存在与否为准，#522 判据）；derived=仅派生仓。红线：点选 ≠ 授权，会话类仅生成点单词，远端状态变更仍须会话内逐项确认。",
+  "description": "menu-launcher 单一清单源（v1.79.5 起）：菜单渲染自本文件，不在清单的条目不出现；check-template advisory 校验 target / source 指向存在。解析约束：每个条目必须单行 {} 且字段顺序固定 key,type,title,(target,runner,args|source,brief),scope（bash 侧无 JSON 解析器，按行解析）；值内禁用双引号与换行（中文引号用「」）。scope：all=模板仓与派生仓都显示；maintainer=仅模板仓（以 MAINTAINERS.md 存在与否为准，#522 判据）；derived=仅派生仓。红线：点选 ≠ 授权，会话类仅生成点单词，远端状态变更仍须会话内逐项确认。图形化消费者：tplmate 独立仓只读消费本清单渲染图形界面（清单仍单一权威源，消费侧不直写）。",
   "items": [
     {"key":"registry-drift","type":"script","title":"registry 全仓对账（只读）","target":"scripts/check-registry-drift.ps1","runner":"powershell","args":"","scope":"maintainer"},
     {"key":"template-check","type":"script","title":"模板全量自检（check-template --summary）","target":"scripts/check-template.sh","runner":"bash","args":"--summary","scope":"maintainer"},
