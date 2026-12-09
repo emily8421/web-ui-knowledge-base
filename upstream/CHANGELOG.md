@@ -9,6 +9,62 @@
 
 模板版本采用三段式 `vMAJOR.MINOR.PATCH`，以根目录 `VERSION` 为单一审计入口。版本是发布边界，不是提案数量边界；提案收件箱增长不触发版本递增，只有合并到同步范围内并改变模板行为或下游同步判断的 PR 才判断 `PATCH / MINOR / MAJOR`。`ai/global-rules.md` 顶部仅记录全局规则自身版本。
 
+## v1.82.0（2026-11-28）
+
+MINOR 单提案（meeting-minutes 派生项目回流 issue #589「技术选型主流性评审与形态 profile 选型推荐约定」，2026-11-28 triage 实质成立但落点重拟 3 处校正：①「global-rules §5.4 UI 默认基线」不存在（实际为 `doc-standards/ui-prototype-strategy.md`）；②web-fullstack-profile §10 实为「承载方式默认判据」（模式同构、对象是 UI 承载）；③P1 原落点 global-rules L0 不成立（L0 为代码原则基线）→ 维护者拍板落点改 ADR 字段表 + tech-env-evaluation，不动 global-rules）：
+
+- **`ai/doc-standards/04-architecture.md` §5 ADR 最低字段表增「主流性评估」行**：默认主流优先（官方推荐 / 社区事实标准 / 活跃维护）；偏离须记录「主流为何不适配 + 更优理由」，不得静默偏离，注明核验时点与来源；详细结论可落 tech-env-evaluation 报告留指针，不新设报告类型；渐进适用，存量不追溯。表后注脚：形态特化判据在各 profile 按需演进（§10 先例）、跨项目经验走提案通道沉淀、不建模板级「权威技术目录」（提案 P3 缓行采纳）。
+- **`ai/prompts/review/20-tech-env-evaluation.md` 评估维度表增「选型主流性」行**：从「环境能不能跑」扩展到「该不该这么选」（含 AI 语料熟悉度维度）。
+- 边界：不改 global-rules；不新建 android-app-profile（无真实形态仓前不建）；P3 跨项目技术栈自动收集机制按提案缓行（运行 ≥3 项目 / ≥6 个月后按摩擦再评估）。
+
+验证：全量自检（`check-template.sh --summary`）+ md-clean 触达面 + `git diff --check`；MINOR 判据：新增下游行为要求（全部派生项目的新技术选型决策）；L3 e2e 豁免（字段表增行 + 评估维度增行，无骨架 / 流程结构触达）。
+
+## v1.81.0（2026-11-28）
+
+MINOR 单提案（meeting-minutes 派生项目回流 issue #588 条目 5「待确认项分级 + 复核窗口」独立批，2026-11-28 triage：P0/P1/P2 语义已存在于 §6.2 门禁语义（提案未引），增量收窄为字段结构化 + 复核窗口机制；维护者拍板保守版——不做无人参与的自动闭合）：
+
+- **`ai/document-lifecycle-rules.md` §6.1 字段表增「分级」行**：P0 = 必须人裁（技术路线 / 费用 / 隐私 / 安全）；P1 = AI 建议默认生效 + 复核窗口；P2 = 可延后给回看时点；未填按 P0 保守处理。语义复用 §6.2 既有门禁语义，不另立定义。
+- **§6.2 门禁语义增 P1 复核窗口条**（保守版）：窗口建议 7 天，窗口内 AI 建议按默认口径推进；到期 AI 在下次触达汇总提示用户过目；**到期未异议不等于已确认**——关闭仍须人工（global-rules §5 红线衔接），不做自动闭合。
+- **§6.2 总览字段表与 00 Prompt 硬约束 17 同批加「分级」字段**（单一语义源，两处引用同步）。
+- 向后兼容：存量待确认项表不强制回填分级；新产生待确认项生效。
+
+验证：全量自检（`check-template.sh --summary`）+ md-clean 触达面 + `git diff --check`；MINOR 判据：待确认项字段集变化属下游采用面扩展（所有派生项目的 open items 结构）；L3 e2e 豁免（字段表增行，无骨架 / 流程结构触达）。
+
+## v1.80.0（2026-11-28）
+
+MINOR 单提案（meeting-minutes 派生项目回流 issue #587「派生项目 CI 样板库与可选件挂钩片段」，2026-11-28 triage 属实 + 校正 1（CI-2 脚本路径改为模板侧 `template-docs/examples/extract-diagrams.mjs`）；定位 = §6.2「适用性裁剪 + 显式声明」的执行辅助——§6.2 管「该配什么」，本提案给「怎么配」的抄得走的样例，不恢复 #332 退回的固定三件套）：
+
+- **新增 `template-docs/ci-snippets/`（4 文件，登记 `files_all`）**：`android.md`（Gradle test + lint，JDK / SDK 版本与 `libs.versions.toml` / `project-rules` §2.5 锁定衔接）、`web-node.md`（npm test + lint + build，内嵌「build 已覆盖 type check 不重复单跑」的 §6.2 声明措辞示例）、`python.md`（pytest + ruff，含破坏性 DB 测试 guard 测试侧位置提示衔接 §6.1）、`optional-hooks.md`（可选件挂钩首条 = 图表生成式镜像 `node template-docs/examples/extract-diagrams.mjs --check`，留扩展位）。每份片段头部强制三句话：样例非门禁 / 启用与豁免按 §6.2 声明 / 栈未定先选型不照抄。
+- **`ai/implementation-lifecycle-rules.md` §6.2 第 3 条补发现指针**：按栈 workflow 片段样例指向 `template-docs/ci-snippets/`。
+- **登记**：`template-sync.json` `files_all` 160→164；`scripts/sync-template.sh` 兜底数组同批 +4。
+- 边界（提案声明）：不改 `new-project.sh` 默认生成物；不新增 check-template / CI 强制断言；片段不设 freshness CI 校验（样例库性质，随模板版本演进维护）。
+
+验证：全量自检（`check-template.sh --summary`，同步文件存在性断言自动覆盖新 4 件）+ md-clean 触达面 + `git diff --check` + `bash -n` / JSON 可解析；MINOR 判据：`files_all` 新增下游采用面（CONTRIBUTING §4，样例库随模板下行到派生项目）；L3 e2e 豁免（纯样例文档 + 登记行，无骨架 / 规则语义触达）。
+
+## v1.79.7（2026-11-28）
+
+PATCH 聚合（meeting-minutes 派生项目回流 issue #585~#590 批，2026-11-28 镜像入库 → C1 triage（6 提案逐引用核实：#585/#586/#590 属实；#587 校正 1；#589 校正 3 处落点重拟；#588 大校正——条目 3/6 已由 v1.76.0 #485 review-guide §1/§4 吸收、条目 2 图表子项已由 B 段覆盖，残差另立；维护者拍板分批采纳）→ 三实施 PR 聚合本版，MINOR 轮 #587 / #588 条目 5 / #589 各自版本另行）：
+
+- **批 1 PR #594（#585/#586）**：`ai/implementation-lifecycle-rules.md` §5 方案要素新增「平台声明核对」advisory 检查项（新系统能力编码前核对平台权限与清单声明已登记）；§5.1 六问③补「流程触发与状态机交叉核对」（触发路径须有可达边、从属物同步）。
+- **批 2 PR #595（#590）**：`ai/commands/sync-methodology.md` 去重瘦身（81→44 行）——删除预检两阶段契约整段复写与 A13 判据矩阵表，执行流程 15 步收敛为 6 环节高层骨架，执行细节与门禁语义指向 `12-sync-template.md` / `derived-sync-report-template.md` 单一权威源；`ai/commands/README.md` 维护规则补自查口径（执行流程超约 10 步或 Prompt 段落级复写即收敛）。
+- **批 3 PR #596（#588 残差）**：`ai/prompts/docs/00-generate-or-complete-docs.md` 硬约束新增第 21 条「设计文档图表挂钩」（对照 §13 出图挂 `DIAG-*`，不留待事后审计）+ 修复硬约束编号重复（原有两个「12.」，20 条标到 19 → 重编号连续 1-21，全仓无外部编号引用实查）；`ai/prompts/review/10-docs-checklist.md` 新增 B1「多文档批次收口」聚合段（§10/§11/§6.2 总览落盘/§13 图表逐份/悬空 ID/逐文档确认≠体系评估）+ 附录「可选只读抽查命令」（只读非门禁）。
+- **issue 镜像入库**：`_governance/_proposals/_remote-issues/issue-585~590.md` 6 份（2026-11-21 远端 Created==Updated 实查，2026-11-28 镜像落盘；triage 输入来源，关闭后按吸收范围归档）。
+- **#588 条目 3/6 处置**：判定已被 v1.76.0 #485 吸收（`review-guide` §1 E4 强制行 / §4 交叉评审「评估执行与被评产物的生成分离」），不重复实施——避免同一要求双写（#590 自身主张）。
+
+验证：全量自检（`check-template.sh --summary`）+ md-clean 触达面 + `git diff --check` + 硬约束编号连续性实查（1-21 无重复）+ check-template 对 00 Prompt 断言为内容存在型（不受重编号影响，实查）；PATCH 豁免 L3 e2e（advisory 措辞增补 + 文档去重，无骨架 / 同步机制结构触达）。
+
+## v1.79.6（2026-11-28）
+
+PATCH 单提案（模板自产提案 `TEMPLATE-UPGRADE-companion-console.md`「companion-console 图形交互管理台（独立解耦系统）」，2026-11-28 起草 → C1 triage 引用核实 7 过 / 校正 1 / 补强 1（governance-decoupling 状态失真订正，status-dashboard 同源失真随批订正）→ 维护者拍板「立即建仓」+ 显式豁免 launcher-menu §6 companion 触发条件（豁免理由留痕提案 §6 W-001）；命名 **tplmate** 经 GitHub 占用核查拍板（tpl 前缀极稀，gov 前缀因 government 误读弃））：
+
+- **新增登记第 12 仓 `tplmate`**：模板生态图形化治理管理台——独立解耦载体，manifest 驱动纯只读消费治理资产（launcher-menu.json / TOOL / MECH 表 / registry / handoff），三层分工「遥控器（launcher）/ 仪表盘（status-dashboard）/ 图形台（tplmate）」并列不重叠；红线移植：按钮 ≠ 授权、UI 不直写权威层、默认不联网。`new-project.sh` 从 GitHub main 派生（init `7adf63c`，private emily8421/tplmate，基线 v1.79.5），需求 brief 入 `docs/inputs/`（PRD 待确认 7 项）。
+- **`README.md`「当前版本」区补一行指针**（tplmate 仓 + 提案路径）。
+- **`scripts/launcher-menu.json` description 补图形消费者声明**（tplmate 只读消费本清单；清单仍单一权威源，消费侧不直写；bash 按行解析约束不变）。
+- **提案文件同 PR 入库** `_governance/_proposals/`（模板仓侧落地 = 建仓 + 登记 + 指针 + 清单声明；companion 仓 PRD / 一期 MVP 进行中——启动器面板 + 状态面板先行（复用 status-dashboard §2.2 五层规格），终端嵌入二期，机制管理面板三期；MVP 落地后提案归档）。
+- 分期与 C1 分批：#585~#590 meeting-minutes 回流批与本轮分离，另轮独立 triage（一批一范围）；status-dashboard 控制台态维持 12-01 复盘点触发不变（W-5）。
+
+验证：全量自检（`check-template.sh --summary`）+ md-clean 触达面 + `git diff --check` + 启动器 `--list` 冒烟（JSON 可解析、bash 按行解析约束不受 description 追加影响）+ registry 对账 12 仓 MATCH；PATCH 豁免 L3 e2e（登记与指针类改动，无骨架 / 规则文件触达）。
+
 ## v1.79.5（2026-11-17）
 
 PATCH 单提案（模板自产提案 `TEMPLATE-UPGRADE-launcher-menu.md`「控制台启动器菜单——对话即界面的并列点选入口」，2026-11-17 同日起草 → C1 triage 核实属实（先期状态核实：现行版本无等价点选执行器，SOP / commands README 为文档地图形态）→ 维护者拍板「按建议执行」立项；W-001~W-004 按 AI 建议决议 + triage 校正 2 / 补强 2 随批吸收）：

@@ -23,54 +23,23 @@
 
 - `ai/index.md`
 - `git-guide.md` §5
-- `ai/prompts/maintainers/12-sync-template.md`
-- `template-docs/templates/derived-sync-report-template.md`
+- `ai/prompts/maintainers/12-sync-template.md`（执行细节唯一权威源：预检两阶段契约、SOP 步骤、A13 收尾门禁语义）
+- `template-docs/templates/derived-sync-report-template.md`（A13 判据矩阵字段与填写格式范式）
 - 其余 `ai/` 规则文件不要求预读：同步任务的读取面按 `ai/index.md` 路由表「派生项目下行同步」最小必读集执行（含 `ai/rules-core.md` 全文硬规则门禁与 `ai/session-rules.md` §3.3 / §3.4）；规则改造 / 同步机制变更类任务仍走完整规则回退包（`ai/rules-core.md` §3 口径）。
 - `scripts/sync-template.ps1`
 - `scripts/check-derived-sync.ps1`
 - `_governance/ai-records/project-registry/README.md` 与 `_governance/ai-records/project-registry/registry.md`（仅当从模板仓发起“同步至派生项目 / 同步 N 个派生”时读取）
 
-## 执行流程
+## 执行流程（高层骨架）
 
-> **预检两阶段契约（失败域隔离）**：预检分 A 阶段（身份与安全事实：本地路径 / Git 仓 / 分支与工作区 / stash / origin 新鲜度（`git fetch origin`：不改工作区文件，但联网并写入 `.git`，先核对权限；ahead/behind 实读）/ `VERSION` / `TEMPLATE-BASE.md` lineage / registry `Sync mode`）与 B 阶段（同步能力：`scripts/sync-template.*` / `scripts/check-derived-sync.*` / `template-sync.json` / 必要运行入口）。逐项输出 `pass / fail / not-checked`、按失败域隔离——B 阶段辅助检查失败不得掩盖 A 阶段已取得的关键事实；A 阶段任一关键项失败或冲突即停，仅报告、不进入 dry-run。已知文件存在性用精确路径查询（逐条 `Test-Path` / 显式 `git` 检查），不得把目录枚举或输出格式开关当筛选。详见 `ai/prompts/maintainers/12-sync-template.md`。
+> **单一权威源声明**：预检两阶段契约（A 阶段身份与安全事实 / B 阶段同步能力，失败域隔离，逐项输出 `pass / fail / not-checked`）、SOP 步骤级细节（版本读取、dry-run 口径、workflow 检查、提案收口规则）、A13 判据矩阵的字段与状态语义，一律以 `ai/prompts/maintainers/12-sync-template.md` 与 `template-docs/templates/derived-sync-report-template.md` 为准；本文件只保留角色 / 模式分诊与闭环环节顺序，不复制契约段落与矩阵表（来源：回流 issue #590 双写去重）。
 
-1. 判断当前仓库角色：
-   - 若当前在普通派生项目根目录，按常规 A13 同步流程执行。
-   - 若当前在领域模板根目录，按 A13 的领域模板角色口径执行，使用 `--domain-template` 保留领域模板自身版本空间。
-   - 若当前在领域派生项目且目标是同步领域标准件，停止跨层操作，转对应领域模板的 L2→L3 场景剧本。
-   - 若当前在 `ai-project-template` 模板仓，且用户要求“同步至派生项目 / 同步 N 个派生 / 同步 LUMEN、zhiyan 等”，进入**模板仓发起模式**：先读取 `_governance/ai-records/project-registry/README.md` 与 `registry.md`，用 `Project` / `Aliases` / `Status` / `Path status` 解析目标项目和本地路径；不得先全盘递归找目录，除非 registry 缺失或记录不完整。
-2. 模板仓发起模式下，对每个目标项目按预检两阶段契约做预检（不改工作区文件；A 阶段 `git fetch origin` 联网并写入 `.git`，先核对权限）：A 阶段逐项检查 `Local path` 存在且 `Path status=verified`、路径是 git 仓、工作区干净、origin 新鲜度（fetch + ahead/behind 实读）、`TEMPLATE-BASE.md` lineage 与 `Sync mode` 不冲突；若路径为 missing / stale-risk，先列为待确认项并停下。A 阶段任一关键项失败或冲突即停，仅报告。
-3. 进入每个派生项目后，补全 A 阶段事实（Git 状态、当前 `VERSION`、`TEMPLATE-BASE.md` 若存在、lineage 一致性）；再执行 B 阶段，逐项检查 `scripts/sync-template.*`、`scripts/check-derived-sync.*`、`template-sync.json` 与必要运行入口是否存在，记录缺项和原因，**不得抹去 A 阶段已取得的关键事实**；缺项即停或转旧项目 bootstrap 路径（步骤 7）。
-4. 按 `git-guide.md` §5 和 `12-sync-template` 判断是旧项目首次同步、v1.6.8+ 后续同步，还是“已同步但只补后续”的同步后续接模式。
-5. 先输出标准闭环计划；若为同步后续接模式，明确跳过 dry-run / commit，从 `check-derived-sync` 开始。
-6. 用户确认后执行同步命令；普通派生项目优先使用 `--preserve-project-version` 保留项目自身 `VERSION` 并更新 `TEMPLATE-BASE.md`，领域模板改用 `--domain-template` 保留领域模板自身 `VERSION` / `CHANGELOG.md` 并更新领域版 `TEMPLATE-BASE.md`；同步后续接模式不重新执行同步命令。
-7. 同步后运行 `check-derived-sync`，不要用 `check-template` 验收派生项目。
-8. 检查派生项目 workflow：普通 PR 不应运行模板仓 `scripts/check-template.sh`；如仍保留 `.github/workflows/template-check.yml`，提示迁移为派生项目版 `.github/workflows/project-check.yml`。
-9. 触发或引导执行 `post-sync-cleanup`，先输出整理审计与迁移计划；实际移动 / 修改项目事实文档前再次确认。
-10. 触发或引导执行 `docs-system-audit` 的同步后审计模式，判断旧方法生成的 `docs/00-09`、`docs/design/`、`docs/env/` 是否需按新方法回梳。
-11. 给出项目验证建议；若无法运行测试 / lint / 人工验收，记录为未验证项，不写成已通过。
-12. 生成或更新派生同步运行记录，推荐路径：`_governance/sync-records/template-sync/YYYY-MM-DD-sync-template-vX.Y.Z.md`（长期记录，与项目文档分离）；若用户暂不想提交，可先写入 `.ai/session-handoff.md`。
-13. 检查派生项目本地 `_governance/_proposals/`、续接记录、同步运行记录和已提交到模板仓的 issue 链接，判断哪些回流提案已被模板采纳 / 决议 / 延后，并给出归档或保留建议。
-14. 从运行记录中判断是否存在新的可通用模板优化点；如有，生成去项目化 `_governance/_proposals/TEMPLATE-UPGRADE-*.md`。
-15. 模板仓发起模式完成后，回到模板仓更新 registry 的 point-in-time 字段（Inherited / Own ver / Last sync / Notes / Path status），但不得让 registry 替代派生仓库的同步提交、PR、`TEMPLATE-BASE.md` 或同步运行记录。
-
-## A13 完成判据门禁
-
-同步任务结束前必须输出 A13 完成判据矩阵，至少包含：
-
-| A13 步骤 | 证据 | 状态 | 若非完成，原因 | 下一步 |
-|---|---|---|---|---|
-| 标准闭环计划 | 用户确认记录 / 计划 | 完成 / 未完成 |  |  |
-| dry-run 预览 | 命令与输出摘要 | 完成 / 等价替代 / 失败 |  |  |
-| commit + 边界验证 | 同步提交 + `check-derived-sync` | 完成 / 等价替代 / 失败 |  |  |
-| post-sync-cleanup | 审计摘要 / 报告路径 | 完整执行 / 轻量执行 / 未执行 |  |  |
-| docs-system-audit | 审计摘要 / 报告路径 | 完整执行 / 轻量执行 / 未执行 |  |  |
-| 提案回流收口 | issue 状态 + 归档建议 | 完成 / 部分完成 / 未执行 |  |  |
-| 同步报告留痕 | `_governance/sync-records/template-sync/*` | 完成 / 未完成 |  |  |
-
-状态语义：`完成` / `完整执行` 表示按命令或 Prompt 标准流程执行；`等价替代` 表示工具异常下采取等价安全动作且记录替代依据；`轻量执行` 表示只读抽查或摘要，不等于完整命令执行；`未执行` / `失败` 必须列原因和下一步。
-
-若矩阵仍存在 `轻量执行`、`未执行`、`失败` 或无法判断项，最终回答不得称“A13 完整闭环完成”，只能称“同步主链完成，A13 闭环尚有剩余项”，并列出补完路径。
+1. **角色 / 模式分诊**：判断当前仓库角色——普通派生项目根目录 → 常规 A13 同步流程；领域模板根目录 → 领域模板角色口径（`--domain-template` 保留领域版本空间）；领域派生项目同步领域标准件 → 停止跨层操作，转对应领域模板的 L2→L3 场景剧本；`ai-project-template` 模板仓且用户要求「同步至派生项目」→ 进入模板仓发起模式，先读 registry 解析目标项目与本地路径，不得先全盘递归找目录。
+2. **预检**：模板仓发起模式下对每个目标项目按预检两阶段契约做预检（细节见 Prompt）；A 阶段任一关键项失败或冲突即停，仅报告、不进入 dry-run。
+3. **模式判定与计划**：按 `git-guide.md` §5 与 Prompt 判断旧项目首次同步 / v1.6.8+ 后续同步 / 同步后续接模式；先输出标准闭环计划（后续接模式明确跳过 dry-run / commit，从 `check-derived-sync` 开始），用户确认后执行。
+4. **同步执行**：按 Prompt SOP 执行同步命令——普通派生项目优先 `--preserve-project-version` 保留项目自身 `VERSION`；领域模板改用 `--domain-template`；同步后续接模式不重新执行同步命令。
+5. **同步后闭环**（环节顺序，细节见 Prompt）：`check-derived-sync` 边界验证（不用 `check-template` 验收派生项目）→ workflow 检查 → `post-sync-cleanup`（先出整理审计与迁移计划，实际移动前再确认）→ `docs-system-audit` 同步后审计模式 → 项目验证建议（无法运行的验证项如实记录，不写成已通过）→ 同步运行记录留痕（`_governance/sync-records/template-sync/YYYY-MM-DD-sync-template-vX.Y.Z.md`）→ 提案回流收口与归档建议 → 模板仓发起模式回写 registry point-in-time 字段（registry 不替代派生仓同步提交 / PR / `TEMPLATE-BASE.md` / 运行记录）。
+6. **A13 收尾门禁**：结束前必须输出 A13 完成判据矩阵（字段为 `A13 步骤 / 证据 / 状态 / 若非完成，原因 / 下一步`；字段要求与填写格式见 `derived-sync-report-template.md` §A13，状态语义与收尾门禁规则见 Prompt「收尾门禁」节）。矩阵仍存在 `轻量执行 / 未执行 / 失败 / 部分完成` 或无法判断项时，最终回答不得称「A13 完整闭环完成」，只能称「同步主链完成，A13 闭环尚有剩余项」并列出补完路径。
 
 ## 写入风险
 
