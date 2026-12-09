@@ -7,7 +7,7 @@
 - 采集时间：2026-08-26 17:50:10 +08:00
 - 计算机名：DESKTOP-9TC9SR2
 - 当前用户：maixh
-- 工作目录：D:\2-Project\5-Project Templates\web-ui-knowledge-base
+- 工作目录：D:\2-Project\5-ProjectTemplates\web-ui-knowledge-base
 - 操作系统：Microsoft Windows 11 家庭版 中文版 10.0.26200 64-bit
 - PowerShell：5.1.26100.9168
 - CPU：12th Gen Intel(R) Core(TM) i7-12650H
