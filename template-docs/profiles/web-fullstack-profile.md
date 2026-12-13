@@ -35,6 +35,8 @@
 | WSG-005 验证入口 | 前端构建 / lint、后端测试、API smoke、浏览器 smoke、关键 viewport / 权限路径有最小命令或人工步骤 | `docs/09-verification.md` |
 | WSG-006 UI 链路对齐 | UI brief、experience brief、frontend-interaction、UI 原型策略与实现 Sprint 的关系明确 | `docs/design/*` / `docs/08-dev-plan.md` |
 
+> 浏览器 smoke / CDP 探针**运行后**的假信号判读（隐藏 DOM 副本吞 focus、无头 Enter 不触发原生激活、重渲染焦点丢失与 disabled 快照、computed 声明 ≠ 生效值）见 `template-docs/templates/cdp-probe-pitfalls.md`；探针编写前设计核对仍以 WSG-005 验证入口与 `docs/09-verification.md` 为准。
+
 ## 4. 推荐目录边界（可裁剪）
 
 ```text
@@ -174,6 +176,7 @@ UI Brief / UI Exploration / frontend experience brief / frontend-interaction / U
 ### 9.3 类型与契约同步
 
 - **机器可校验的契约同步**：前后端共享的 API 契约须有机器可检查的同步或兼容性校验。选定一个机器可读契约源（OpenAPI / `response_model` / GraphQL schema / protobuf / 共享 IDL 均可），前端类型经 codegen 生成或入库基线比对，禁止无守护的长期手工双写任其漂移。
+- **类型形态先声明**：client 层对多端点联合响应形状、容器输入类型的静态类型形态，在实现方案声明阶段写明；窄化技巧在回调形态可能失效（如 `'x' in result` 在联合 unwrap 的 `.then` 回调中），必填属性接口不可赋值给索引签名容器。
 
 ### 9.4 工程化护栏
 

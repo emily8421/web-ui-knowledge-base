@@ -28,7 +28,7 @@
 
 - 编写目的：
 - 项目背景：（→ `docs/00-scenario.md` §1）
-- 定义：（术语表位置）
+- 定义：（术语表位置；启用术语集的项目指向 `docs/glossary.md`，结构见 `ai/document-lifecycle-rules.md` §7.2）
 - 参考资料：（上游文档清单）
 
 ### 0.1.2 任务概述

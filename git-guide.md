@@ -40,7 +40,7 @@ powershell -NoProfile -File scripts/check-github-context.ps1
 powershell -NoProfile -File scripts/check-github-context.ps1 -ExpectedOwner <owner> -ExpectedRepo <repo>
 ```
 
-预检只读输出：当前 repo root、分支、origin、Git 提交身份、工作区状态、`gh auth status` 和 `gh repo view` 权限。它不会切账号、不会改 remote、不会 push / merge。若预检发现账号无权限、remote 不符合预期、工作区有未确认改动或 `gh repo view` 失败，应先停止并说明，不要继续执行远端操作。
+预检只读输出：当前 repo root、分支、origin、Git 提交身份、工作区状态（区分跟踪文件变更 / 未跟踪路径 / 已登记隔离 worktree）、`gh auth status` 和 `gh repo view` 权限。它不会切账号、不会改 remote、不会 push / merge，也不会 `git fetch`（与拉取目标的相交判定只基于本地 origin ref，未 fetch 时标注 not-checked，不虚标）。退出码分级（v1.86.9）：阻断项（仓库身份不符、gh 缺失、认证失败、repo view 失败，或调用 `-RequireClean` 时的脏工作区）→ exit 2，必须先停；提示项（跟踪文件未提交、未忽略的未跟踪路径、仓内已登记隔离 worktree）→ exit 0 保留 WARN 输出，不硬阻断，但必须逐项人工裁决，不得静默忽略或虚标通过。若预检发现阻断项，先停止并说明，不要继续执行远端操作。
 
 > 该预检不能替代 GitHub 授权：`gh auth login`、OAuth scope、SSO 授权、Git Credential Manager 和仓库权限仍需在本机按 GitHub 官方流程处理；模板只提供操作前门禁，避免多仓 / 多会话误操作。
 

@@ -31,8 +31,8 @@
 
 1. 读取 Git 事实：`git status --short --branch`，确认当前分支、staged / unstaged / untracked 范围。
 2. 若准备 push / PR / merge / close / delete / release，运行只读预检：`powershell -NoProfile -File scripts/check-github-context.ps1`。
-3. 输出预检摘要：repo root、branch、origin、Git identity、`gh` auth、viewer permission、工作区是否含未确认改动。
-4. 若预检失败、权限不明、remote 不符合预期或工作区混入无关改动，立即停止并请用户确认。
+3. 输出预检摘要：repo root、branch、origin、Git identity、`gh` auth、viewer permission、工作区状态分级（跟踪文件变更 / 未跟踪路径 / 已登记隔离 worktree）。
+4. 退出码分级裁决：阻断项（身份不符、gh 缺失 / 认证失败、repo view 失败，或 `-RequireClean` 下的脏工作区）→ exit 2，立即停止并请用户确认；提示项（脏工作区类 advisory）→ exit 0 WARN 不硬阻断，但必须逐项人工裁决（确认归属 / 覆盖风险），不得静默忽略、不得写成已确认通过。
 
 ### B. 提交与推送
 

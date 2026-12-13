@@ -9,7 +9,7 @@
 工具按真实消费者分为两组（v1.65.0 起，提案 `_governance/_archive/proposals/TEMPLATE-UPGRADE-scripts-sync-boundary.md`）：
 
 - **随模板下行（9 类能力 / 13 个文件）**：进 `template-sync.json` `files_all`，派生项目同步时获得并被覆盖更新。本 README 随组下行。
-- **模板仓专用（5 类能力 / 6 个文件）**：`check-template.sh` / `check-template.ps1`、`sync-all-derived.sh`、`e2e-sync-check.sh`、`new-project.sh`、`check-registry-drift.ps1`。仅存在于模板仓（本目录可见），不下行、不进同步清单；派生项目不应使用，也不应长期保留历史版本残留（见 §5 孤儿清理）。
+- **模板仓专用（6 类能力 / 8 个文件）**：`check-template.sh` / `check-template.ps1`、`sync-all-derived.sh`、`e2e-sync-check.sh`、`new-project.sh`、`check-registry-drift.ps1`、`status-dashboard.ps1` / `status-dashboard.sh`。仅存在于模板仓（本目录可见），不下行、不进同步清单；派生项目不应使用，也不应长期保留历史版本残留（见 §5 孤儿清理）。
 
 本注册表描述工具当前行为，不授予执行权限，也不改变退出码、默认参数、同步范围或自动化门禁。执行前仍须遵守 `ai/rules-core.md`、`ai/session-rules.md`、`SOP.md` 和 `git-guide.md` 的确认要求。
 
@@ -38,6 +38,7 @@
 | `TOOL-RELEASE-001` | 同步链路端到端回归 | `e2e-sync-check.sh` | 仅模板仓 | Governance / Verification | 维护者、发布流程；`MAINTAINERS.md` C3 | Active |
 | `TOOL-PROJECT-001` | 从模板创建项目 | `new-project.sh` | 模板仓或任意可访问模板的位置 | Governance / Setup | 使用者（在模板仓侧运行）；`ai/commands/new-project.md`（命令文档随行下行）、`git-guide.md` | Active |
 | `TOOL-GOV-001` | 派生登记对账（registry ↔ 各仓 TEMPLATE-BASE） | `check-registry-drift.ps1` | 仅模板仓（只读本机各派生仓） | Governance | 维护者；C1 triage 开头、半年度机制审计、派生同步窗口收尾；提案 `TEMPLATE-UPGRADE-registry-writeback-enforcement` | Active |
+| `TOOL-STATUS-001` | 维护状态一屏只读聚合（版本 / 账本 / 观察 / 会话 / 工作区五层） | `status-dashboard.ps1`、`status-dashboard.sh` | 仅模板仓 | Governance | 维护者；接手型会话恢复、任务收官、任意想看全局的时点；提案 `TEMPLATE-UPGRADE-status-dashboard`（2026-12-01 launcher dogfood 复盘点显式豁免拍板） | Active |
 
 ### 2.3 运行契约
 
@@ -57,6 +58,7 @@
 | `TOOL-PROJECT-001` | 项目名；可选 `--account`、`--visibility`、`--no-examples`、`--local`、`--no-remote`、`--shape` | 创建目录、复制 / 克隆模板、裁剪（含删除模板仓专用脚本）、初始化 Git 并提交；未加 `--no-remote` 时还可建远端并 push | 高风险写入；创建目标、切换账号、建远端和 push 均须核对目标并确认 | 单一 Bash 实现；任一步失败即非零退出 |
 | `TOOL-GOV-001` | 可选 `-RegistryPath`（默认仓内 registry.md） | 只读比对登记 Inherited 与各仓 TEMPLATE-BASE 同步版本，输出差异表；不写文件、不联网、不自动回写 | 低风险只读；漂移仅提示，处置由维护者决定 | 单一 PowerShell 实现；`0` 全部一致，`1` 存在漂移，`2` 结构性错误 |
 | `TOOL-LAUNCH-001` | 无必填参数；`-List` / `--list` 非交互列出当前仓可见菜单项 | 渲染菜单并按选择执行脚本类项（只读 / 向导脚本）或生成会话类点单词（显示 / 复制剪贴板 / 拉起 claude / codex）；不改文件、不联网 | 点选 ≠ 授权：会话类仅生成点单词，远端状态变更仍须会话内逐项确认；脚本类仅限登记在册只读 / 向导脚本；模板仓专用目标在派生仓按 scope 过滤或提示缺失 | `.sh` / `.ps1` 双实现同源（清单 `launcher-menu.json`，按行解析约束见其 description）；菜单交互失败即返回上级，不自动重试 |
+| `TOOL-STATUS-001` | 无参数 | 只读聚合五层状态并展示：本仓 `VERSION`；调用 `check-registry-drift.ps1` 取账本结论（不重新比对，单一权威源不转移）；本地未汇总观察计数；handoff 行动卡 `State` 行与 rollup 计数；git 工作区摘要 | 只读、展示 ≠ 授权：面板任何候选 / 待办不构成执行授权，决策权仍在行动卡；默认不联网、不写文件 | `.sh` / `.ps1` 双实现同口径（提案 `TEMPLATE-UPGRADE-status-dashboard`）；数据源缺失降级显示不报错；退出码恒 0（advisory 展示）；`.ps1` 纯 ASCII 源码、中文经数据源透传（launcher 先例） |
 
 > 注意：`check-template.*` 是**模板仓**自检（不下行），`check-derived-sync.*` 才是**派生项目**同步验收。派生项目若发现 `scripts/` 中存在 `check-template.*` 等模板仓专用脚本，属历史版本下行残留，可安全删除（见 §5）。
 
