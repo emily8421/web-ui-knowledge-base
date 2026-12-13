@@ -24,7 +24,7 @@
 **使用后下一步**：确认后按 `ai/prompts/docs/04-edit-single-doc.md` 做最小变更回梳；若发现实现越界，用 `ai/prompts/review/03-project-review.md` 或 `ai/prompts/dev/05-fix-bug.md`。
 
 ```text
-请基于 ai/index.md 列出的规则文件（尤其 ai/document-lifecycle-rules.md）+ 本项目 docs/ 全部文档，做一次「文档体系全链路回溯审计」。
+请基于 ai/index.md 列出的规则文件（尤其 ai/document-lifecycle-rules.md）+ 本项目 docs/ 全部文档，做一次「文档体系全链路回溯审计」。同会话内已按 ai/index.md 任务路由读取、且此后未被修改的规则文件，按 ai/session-rules.md §3.2 复用，不重复整读；本清单按「本会话增量」执行（首次进入审计任务、规则文件被修改或同步后，仍按全量读取）。
 
 适用场景：项目已成型（完成若干 Sprint / Phase），用最新方法论回头审视整条 PLM 链路的合理性、可行性与一致性；或派生项目刚完成模板方法论同步，需要执行“同步后审计模式”。区别于 00（生成）/ 10（编码前验收）/ 19（阶段评估）/ 03（合规审查），本提示词是「事后全链路回溯」。
 
@@ -41,6 +41,7 @@
 7. 交付物形态（ai/global-rules.md §8.1）：各 Phase 是否声明 Demo / MVP / 产品，有无 Demo 误称 MVP / 产品。
 8. 规范基线对照：优先读取 `ai/doc-standards/00-09`（模板撰写规范镜像，随 `sync-template` 刷新，只读、非项目事实）；若不存在，再 fallback 到旧路径 `docs/_scaffold/00-09`。对照规范基线核查项目 `docs/00-09` 的关键约束（文档定位 / 上游输入 / §0 文档元信息 / 追溯矩阵 / 接口或表或用例矩阵 / 验收记录 / 风险与未验证项 / 环境验证）与撰写规范偏离；重点对照 `ai/doc-standards/04-architecture.md`、`05-tech-spec.md`、`06-db-design.md`、`07-api-spec.md` 检查架构视图、COMP / MOD / Flow ID、ADR、依赖配置、Risk-ID、readiness gate、字段级契约、endpoint contract matrix、契约状态和 DB / API / TC 追溯；旧派生项目按语义等价和最小补齐审计，不要求逐字重写成规范示例，规范镜像只作基准，不直接驱动开发。
 9. 图表体系（document-lifecycle-rules §13「图表体系评审清单」）：按文档类型核对 `04-09` / `docs/design/*` 应含图表与图纸审核四维度，OO 可选产物是否「选用即评审」（项目声明裁剪的除外）；缺图、不可渲染、无图 ID、OO 产物无审核记录计入问题清单（规范基线缺口或单列「图表体系缺口」）。
+10. 术语一致性（条件项）：项目启用 `docs/glossary.md`（项目术语集，`ai/document-lifecycle-rules.md` §7.2）时，以其为术语权威对照——正文术语与术语集定义一致、同义词 / 禁用别名未违反、新术语已登记或标候选；未启用术语集的项目维持 `ai/global-rules.md` §10 泛化检查，并可建议补建术语集。
    - 审计需求阶段时，必须逐份对照 `ai/doc-standards/00-scenario.md`、`01-user-requirements.md`、`02-srs.md`、`03-prd.md`，而不是只看 docs 大纲。
    - 审计 DB / API 阶段时，必须逐份对照 `ai/doc-standards/06-db-design.md`、`07-api-spec.md`，检查字段级契约、endpoint contract matrix、契约状态、迁移 / seed / 回滚、API-ID、错误码、权限和 DB / API / TC 交叉追溯。
    - 审计计划 / 验证阶段时，必须逐份对照 `ai/doc-standards/08-dev-plan.md`、`09-verification.md`，检查 Sprint 验证包、完成包、TC 详情、验收证据、缺陷 / 回归和正式回写闭环。

@@ -35,6 +35,7 @@
 
 请先阅读：
 - ai/index.md 列出的全部规则文件
+- 同会话内已按 `ai/index.md` 任务路由读取、且此后未被修改的规则文件，按 `ai/session-rules.md` §3.2 复用，不重复整读；本清单按「本会话增量」执行（首次进入评估任务、规则文件被修改或同步后，仍按全量读取）。
 - ai/document-lifecycle-rules.md
 - ai/implementation-lifecycle-rules.md
 - ai/project-rules.md（如存在）

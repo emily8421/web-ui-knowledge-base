@@ -60,6 +60,7 @@
 
 - `README.md`：本文档。
 - `00-scenario.md` ~ `09-verification.md`：核心工程文档；其中 `06` / `07` 可按项目形态省略。
+- `glossary.md`（可选）：项目术语集——项目概念级术语唯一权威源，落点与表结构见 `ai/document-lifecycle-rules.md` §7.2；与 `template-docs/glossary.md`（模板方法论词汇索引）分层不混写。
 
 > 模板 `00-09` 结构副本在 `template-docs/docs-scaffold/`，撰写规范 / 审计基线在 `ai/doc-standards/00-09`；两者都不属于 `docs/` 项目事实区。
 

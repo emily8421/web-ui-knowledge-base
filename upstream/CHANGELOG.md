@@ -9,6 +9,280 @@
 
 模板版本采用三段式 `vMAJOR.MINOR.PATCH`，以根目录 `VERSION` 为单一审计入口。版本是发布边界，不是提案数量边界；提案收件箱增长不触发版本递增，只有合并到同步范围内并改变模板行为或下游同步判断的 PR 才判断 `PATCH / MINOR / MAJOR`。`ai/global-rules.md` 顶部仅记录全局规则自身版本。
 
+## v1.86.10（2026-12-11）
+
+PATCH 双提案合批（`TEMPLATE-UPGRADE-fixture-verification-discipline` + `TEMPLATE-UPGRADE-staging-enumeration-step`——pitfall 观察转立案：前者源自 2026-12-10 预检脚本实施批两缺陷「代码审阅未拦、临时 fixture 实测当场全拦」；后者源自 2026-12-11 hotspot 第二十批入库时枚举差额核对拦截 staging 草稿覆盖缺口（自述 6 份实为 9 份，漏网 3 份）；用户拍板两案均立案 / 同主题聚合合并实施 / PATCH）：
+
+- **`ai/implementation-lifecycle-rules.md` §6 +1 段**：「命令输出拼接类实现的最小 fixture 实测」——涉及 shell / PowerShell / git 命令输出拼接、路径形态（绝对 / 相对、斜杠方向）、引号转义或脚本参数绑定的实现类改动，提交前必须以最小临时 fixture 实测通过；代码审阅与静态检查不可替代实测。力度为提交前流程纪律，不引入 check-template 断言。
+- **`ai/session-rules.md` §4.2 / §4.3 staging 口径各前插「第 0 步（枚举对照，防覆盖缺口）」**：从汇总账本 §0「下一次 rollup 起点」起对本地记录目录 + 归档目录做全目录枚举，列出全部「汇总状态：未汇总」单条后再起草稿；禁止只按会话记忆归并当批新记录、凭记忆写「未覆盖记录：无」类覆盖声明；差异单条按原文并入本稿提炼或如实标注漏网原因。
+- 边界：纯文字纪律增补，两文件均在同步清单内；免 MECH/TOOL 登记（#661 先例同判）；不引入 CI 断言（§4.2 必填字段先例 / §6 力度口径）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有节内文字增补，无新能力层级 / 下游采用面 / 迁移（PATCH 豁免 e2e 回归）。
+
+## v1.86.9（2026-12-10）
+
+PATCH 单提案（`TEMPLATE-UPGRADE-preflight-advisory-exit-semantics`——#661 §3.4 残余重开：advisory 退出码语义 + 未跟踪路径分类 + 隔离 worktree 识别；依据 2026-12-10 Codex CLI 确认摩擦复盘机制审计报告原因 4——已知可解释的未跟踪路径与真实风险同权重 exit 2 硬阻断，12-10 实例仅仓内 worktree + 本地备份即阻断 `git pull --ff-only`；用户拍板「按建议全过」——PATCH 终判 / 三场景验证 / 不改阻断项语义）：
+
+- **`scripts/check-github-context.ps1`**：①退出语义分级——blockers（身份不符 / gh 缺失 / 认证失败 / repo view 失败）→ exit 2 不变；advisories-only（脏工作区类）→ 默认 **exit 0** 保留 WARN 输出，逐项人工裁决不豁免；②工作区状态分类输出——跟踪文件变更（计数）/ 未忽略未跟踪路径（列表，≤8 条）/ 仓内已登记隔离 worktree（`git worktree list --porcelain` 实查识别，路径归一化仓内相对前缀匹配）三类分开告警；③新增 `-RequireClean` 开关——调用方显式要求干净工作区时脏区升级为阻断；④可选相交核对——未跟踪路径与本地 origin 默认分支 diff 求交，**无 fetch，本地 ref 过期 / 缺失 / 等于 HEAD 时如实标 not-checked，不虚标**；⑤头注 usage 改文档规定的无 bypass 形式（`powershell -NoProfile -File`），Exit semantics 说明入头注。
+- **`git-guide.md` §1.1 / `template-docs/profiles/remote-ci-sop-profile.md` §3**：退出码分级表述随批更新（阻断 → exit 2 先停；advisory → exit 0 WARN 逐项裁决，不得静默忽略或虚标通过）。
+- 边界：只报不修职责不变；阻断项语义不变；分类识别以 `git worktree list` 实查为准，不读 gitignored 续接文件；脚本行为增强免 MECH/TOOL 登记（#661 先例同判）。
+
+验证：四场景实测——①advisory-only（tracked + 一般 untracked）→ WARN + exit 0；②身份异常（`-ExpectedOwner` 错值）→ BLOCK + exit 2；③仓内临时 worktree → 分类为「已登记隔离 worktree」WARN + exit 0（测试后即删）；④`-RequireClean` 脏区 → exit 2。首测两次当场抓获并修复 2 个实现缺陷（worktree 绝对 / 相对路径不匹配致分类失效；`Select-Object -First 5 -join` 参数绑定错误），管道 tail 掩蔽 exit code 假象当场识别（#661 同款坑复发未误判）、去管道复测真值。patch 判据：兼容性脚本参数增强 + 行为澄清，阻断语义与清单结构不变（实施范围裁定：fetch 级相交判定留调用方，脚本仅本地 ref best-effort 并如实标注）。
+
+## v1.86.8（2026-12-10）
+
+PATCH 单提案（`TEMPLATE-UPGRADE-registry-writeback-locate-before-ask`——prompt 19 第 0 步输入发现改「先查后呈报」；依据 2026-12-10 Codex CLI 确认摩擦复盘机制审计报告现象 1：目标版本可只读定位（该仓 `TEMPLATE-BASE.md` / registry Aliases）时仍强制先问，产生可避免问答往返，且与 `ai/rules-core.md` §4「先定位后读取」通用纪律构成规则源冲突；2026-12-10 LUMEN 回写补登实战验证零输入问答往返；用户拍板「按建议全过」——措辞按提案 §2 示意文本）：
+
+- **`ai/prompts/maintainers/19-registry-writeback.md` 第 0 步改写**：「向用户确认两个输入……缺一或对不上先停下问，不猜」→「输入发现先只读、后确认：……优先由 AI 只读定位，查得后向用户呈报结果与来源，一次确认；查不到、对不上或有歧义时才停下问。不得在未定位时猜测项目归属或版本」。不猜红线保留，仅把「可定位输入」从先问改为先查后呈报。
+- 边界：单文件 prompt 文字微调，不改判据 / 红线 / 入口结构 / 菜单条目；与其他确认层级规则（阶段授权卡、两种确认分离）互补。
+
+验证：md-clean + `git diff --check` + CI template-check + 实战复测（12-10 LUMEN 补登：第 0 步零问答）；patch 判据：prompt 小修，无新能力层级 / 必做流程 / 下游采用面变化。
+
+## v1.86.7（2026-12-10）
+
+PATCH 双提案合批（LUMEN_demo_T2.1 回流 issue #668「收口清单补『用户可见 UI 改动 → 用户手册对应节核对』挂钩」+ issue #669「收口清单补『生产构建输入变更 → 部署构建冒烟核对』钩子」；C1 2026-12-10 triage 缺口属实——收口清单 §2 按需件表与 §7.1 回写职责表均无对应触发行，引用的「用户入口变化」「多端壳版本同步」既有行实存，与两提案并存不重复；用户拍板「按建议全过」——合批单 PR / PATCH / 不引入 CI 断言）：
+
+- **`template-docs/templates/release-closing-checklist-template.md` §2 按需件表 +2 行**：①「用户可见 UI / 交互 / 流程改动」→ 用户 / 团队手册对应节核对（章节名 / 正文 / 截图；失真才拍）——与既有「用户入口变化」行并存，那条管手册元信息、本行管内容对应节；②「生产构建输入变更」→ 部署构建冒烟核对（生产镜像构建或等价命令；无容器环境时逐一核对新增引用是否落在构建上下文 COPY 清单内）。
+- **`ai/implementation-lifecycle-rules.md` §7.1 回写职责表 +2 行**：触发「用户可见 UI / 交互改动」→ 手册对应节核对；触发「生产构建输入变更」→ 部署构建冒烟核对（CI 构建冒烟门由各项目按成本自裁，本表不引入 CI 断言）。两行均注明来源 issue。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-668.md`、`issue-669.md`（C1 triage 落盘）。
+- 边界：纯规范文字增补，一行核对项由 Sprint 收口人工核对链自然吸收；不新增流程 / 门禁 / CI 断言（与 rd-data-chain「避免过度治理」口径一致）。
+
+验证：md-clean 触达面 + `git diff --check` + CI template-check；patch 判据：文案澄清类规范增补，不改默认行为 / 同步清单结构 / 下游必做流程（PATCH 豁免 e2e 回归）。
+
+## v1.86.6（2026-12-10）
+
+PATCH 单提案（tplmate issue #665「launcher registry 回写会话入口——对账漂移的独立补登点单词」；C1 2026-12-10 triage 缺口属实——轮内回写有 prompt 12 步骤 6 + A13 门禁、漂移发现有一账工具，轮外补登确无固定入口；用户拍板「全部按建议」——PATCH 定级 / 编号 19 / web-ui 先例句式固化 / #651~#657 归档欠账随归档批补齐；triage 校正 2 随关闭评论请提案方确认）：
+
+- **新增 `ai/prompts/maintainers/19-registry-writeback.md`**：同步轮外单仓 registry 补登 SOP——输入仓名与目标版本 → 四项只读判据实查（同步 PR MERGED + mergeCommit 吻合 + 该仓 TEMPLATE-BASE 版本一致 + registry Path status=verified；任一不满足一律停止）→ 回写登记行 `Inherited` / `Last sync` / `Notes` + 头部「更新：」注记（固化 web-ui-knowledge-base 2026-12-09 回写先例句式，不自创格式）→ 维护分支 + PR 提交（registry 在 `_governance/` 不下行，无版本递增）→ 复跑 `check-registry-drift` 验证该仓转 MATCH。与 prompt 12（轮内即时回写）和 drift 脚本（只报不修）互补，不接管轮内回写、不改脚本职责边界。
+- **`scripts/launcher-menu.json`**：items 末尾追加 1 条 session 条目 `registry-writeback`（scope=maintainer，source 指向 prompt 19；单行 `{}` / 字段序不变；不改既有条目与清单结构，「点选 ≠ 授权」红线不变）。
+- **`template-sync.json`**：`files_all` +1（新 prompt 随下行同步到派生项目，167 → 168）。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-665.md`。
+- 边界：可选择的维护者处置入口，不自动化、不加自检断言、不改默认行为 / 同步机制 / A13 门禁；台账权威关系不变（point-in-time 快照，live 以各仓 TEMPLATE-BASE 为准）。归档批随合并后执行：#665 关闭附锚点 + 镜像 CLOSED 注记 + 索引表登记，并补 #651~#657 五份镜像的 CLOSED 注记与索引登记欠账（12-09 Batch A/B/C 归档批遗留，锚点 PR #658/#659/#660）。
+
+验证：全量自检 `check-template.sh --summary`（menu target / source 存在性 advisory 全绿 + files_all 断言计数 +1 预期）+ 菜单解析自查（JSON 可解析、单行 `{}`、字段序、双启动器 `--list` 冒烟 scope 过滤正确）+ md-clean 触达面 + `git diff --check`；patch 判据：launcher-menu v1.79.5 同族先例（既有清单新增可选条目 + 新 prompt 侧文件），无新能力层级 / 必做流程 / 下游采用面变化（提案自报 MINOR，triage 与维护者拍板校正为 PATCH——README「用户入口场景」minor 字面与 v1.86.0 新 prompt 先例构成反向对照，先例分裂已如实留痕 triage 报告）。
+
+## v1.86.5（2026-12-09）
+
+PATCH 单提案 Batch 2（tplmate issue #661「确认粒度与 Codex CLI 审批摩擦治理」脚本批收尾；用户拍板保守备选④——分组输出、不改退出语义）：
+
+- **`scripts/check-github-context.ps1`**：预检告警拆分 Blocking（仓库身份不符 / gh 缺失 / gh auth 失败 / repo view 失败 / JSON 解析失败）与 Advisory（脏工作区）两组，分组打印（`BLOCK` / `WARN` 前缀 + 分组计数标题），已知未纳入本批的改动不再掩盖认证或身份问题；退出语义不变——任一 Blocking 或 Advisory 仍以退出码 2 结束，全净仍为 0。只读脚本，不新增参数。
+- 边界：纯输出分组展示，零行为语义变化（不采纳提案原「脏工作区默认放行 + `-RequireClean`」方案，为用户拍板保守备选）；镜像 issue-661.md 留收件箱补 CLOSED 注记，归档索引随归档批同批登记。
+
+验证：两场景实测（正确身份 + 脏工作区 → 仅 Advisory 组 exit 2 / 错误 `-ExpectedOwner` → Blocking + Advisory 双组 exit 2；gh 缺失 / 认证失败路径同族列表改挂，代码走查覆盖标注 not-executed）+ 全量自检 + md-clean + `git diff --check`；patch 判据：兼容性脚本输出增强，无默认行为 / 断言 / 同步清单变化。
+
+## v1.86.4（2026-12-09）
+
+PATCH 单提案 Batch 1（tplmate issue #661「确认粒度与 Codex CLI 审批摩擦治理」文字批；C1 2026-12-09 第二轮 triage 缺口属实；用户拍板「全按建议」——文字批 / 脚本批拆分，本批为文字批）：
+
+- **`ai/session-rules.md` §3.3 第 1 条**：新增「阶段授权卡（任务级预授权）」子条——任务开始时一次确认阶段序列、动作类别（只读 / 暂存 / 提交 / 推送 / handoff）与汇报点；阶段内同类别动作连续执行、阶段末短汇报；跨类别 / 超范围 / 失败仍按第 2 / 4 条单步确认与失败即停；授权卡不得由 AI 自行推定。
+- **`ai/session-rules.md` §3.3 第 3 条**：限定「一步一汇报」适用范围——只约束高风险动作；低风险只读检查与已授权编辑按第 1 条合并，不得在每次只读后停等「下一步建议」。
+- **`ai/rules-core.md` §4 首条**：补阶段授权边界句——用户显式给出的阶段授权可覆盖同一阶段内的连续执行；跨阶段、跨类别或超出授权范围仍按单步确认。
+- **`template-docs/ai-cli-setup.md` §6 新增「Codex CLI 审批摩擦与命令形态」小节**：对话确认与工具审批分离；窄命令复用限定范围审批；升权命令保持单一形态（禁附加 `;` / 变量 / 管道 / 重定向 / `2>&1`，防审批规则不命中）；PowerShell 调用以脚本头注 usage 为准并提示 Bypass 在部分 AI CLI 权限分类器下被拦、优先 `-NoProfile`（triage 校正②改写）；会话开始一次性预检。
+- **`ai/session-rules.md` §6**：补 handoff 锚点语义——Git 锚点记录核对时的 HEAD，提交后以 Git 当前事实为准，不为刷新锚点反复新增提交。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-661.md`。
+- 边界：确认粒度可执行化与文档补强；不削弱 §3.3 第 2 条高风险单步确认与 rules-core §4 失败即停 / 警告分流；不新增门禁与自检断言。patch 5（`check-github-context.ps1` Blocking/Advisory 分组输出、保持 exit 2 语义）留待下一批单独 PR（用户拍板保守备选）。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有节内文字扩展，无同步清单结构 / 默认行为 / 断言变化，无新能力层级或下游采用面（提案自报 MINOR 校正为 PATCH）。
+
+## v1.86.3（2026-12-09）
+
+PATCH 单提案 Batch C（tplmate issue #657「Windows/Codex 多行内容写入通道——命令行参数传参复发补强」；C1 2026-12-09 triage 缺口属实；用户拍板采纳可选 `AGENTS.md` 一行指针）：
+
+- **`ai/rules-core.md` §4「工具补丁 / 多行文本传参失败分流」**：条目开头补「写多行 / 含内嵌双引号 / 大段文本前先选写入通道」；「最小补丁验证」后补风险特征一致性边界——含内嵌双引号、多行或接近命令行长度上限时，最小 ASCII 补丁不构成参数验证，改用文件写入或文件 / stdin 入口。
+- **`template-docs/ai-cli-setup.md` §6 症状速查**：「End Patch 类报错」行补可核验证据（PowerShell 5.1 剥离内嵌双引号：39 字符测试串到工具侧 37 字符、双引号数为 0，`""` 双写可保留；单参数约 40,413 字符触发 Win32「文件名或扩展名太长」，Windows 命令行约 32K 量级上限、精确阈值未二分）与安全处置（多行 / 含引号 / 超长内容改用文件或 stdin 入口，只有小型纯 ASCII 补丁走原生补丁入口）。
+- **`AGENTS.md` Checkpoint 节拍**：补一行指针「写多行 / 带引号 / 大段文本前先选写入通道」，只做指针不复制正文（用户拍板采纳）。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-657.md`。
+- 边界：护栏文字补强，不承诺「改完不再报错」；不改同步清单结构、不新增门禁、不涉及 Codex 内部实现或 `.bat` wrapper 具体实现。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有条目 / 症状表口径补强，无同步清单结构 / 默认行为 / 断言变化（对齐 v1.86.x 同族）。
+
+## v1.86.2（2026-12-09）
+
+PATCH 单提案 Batch B（LUMEN_demo_T2.1 issue #653「伴生工具仓 / 轻量交付仓的裁剪声明与 UI 适用边界」；C1 2026-12-09 triage 缺口属实；用户拍板「视觉自检清单并入 §8」）：
+
+- **`ai/doc-standards/ui-prototype-strategy.md` §1**：适用范围明确覆盖任何仓库的 UI 交付物，含派生项目的伴生工具仓 / 轻量交付仓。
+- **§5.1 新增「伴生工具仓 / 轻量交付仓的裁剪声明」**：入口文件三项规范指针（适用面 / 豁免面 / 豁免理由）；新交付物动手前先声明适用或豁免，不得沉默裁剪；拍板与验证记录落回宿主项目任务卡；推远端 / 发安装包须用户单步确认。
+- **§8 审计 checklist 追加「视觉自检最小清单」**：信息层级 / 对齐与间距 / 密度对照基线 / 空态与错误态 / 焦点可见 / 点缀色 ≤2 / 静态资源可达冒烟；建议 + 默认，不设 CI 门。
+- **`ai/doc-standards/frontend-interaction.md` §1**：补伴生工具仓 / 轻量交付仓的 UI 交付同样触发。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-653.md`。
+- 边界：不新增流程与门禁，只补声明义务与可选自检清单；不改变既有 UI-G 系列 Gate 与豁免规则。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有标准适用面补全 + 可选清单，无同步清单结构 / 默认行为 / 断言变化（对齐 v1.86.1 同族）。
+
+## v1.86.1（2026-12-09）
+
+PATCH 三提案聚合 Batch A（C1 2026-12-09 triage：tplmate issue #651 / #652、LUMEN issue #654；用户拍板「3 PR 聚合 / #652 按 PATCH / #653 视觉清单并入 §8 / #657 采纳 AGENTS.md 指针」）：
+
+- **`ai/global-rules.md` §5 `.ai/` 内部白名单**（#651）：子目录清单补 `token-hotspots-archive/`、`pitfalls-archive/`，与 `ai/session-rules.md` §4.2 / §4.3 归档口径对齐，消除「规则定义了归档目录、白名单不认」的准入审计误报；一处清单补齐，不改目录语义。
+- **`ai/document-lifecycle-rules.md` §11**（#652 条目 1）：生成后自检输出补「禁用词定向检索」——按项目 / 模板禁用词清单对新增文本做一次定向 grep，命中即改写后再交付；清单本身由项目侧维护。
+- **`ai/implementation-lifecycle-rules.md` §4.1 / §5.1**（#652 条目 2-3）：§4.1 开工前技术事实基线补两条提示（工具机制类假设先最小试跑；新增注入点 / 工厂参数检索既有消费方）；§5.1 六问 ④ 扩「每个持久化字段的写入口在哪」。
+- **`template-docs/profiles/web-fullstack-profile.md` §9.3**（#652 条目 4）：补 client 层联合响应形状 / 容器输入类型的静态形态声明提示；落形态 profile 而非 L0 正文，避免通用层膨胀。
+- **`ai/session-rules.md` §6 + `ai/commands/resume.md`**（#654）：续接文件候选 / 建议类表述须附依据锚点，无法给锚点标「未核实」；resume 契约「唯一下一步」须标注核实状态（已核实 / 未核实 · 来自续接记录）。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-651.md` / `issue-652.md` / `issue-654.md`（C1 triage 镜像）。
+- 边界：#652 版本按 PATCH（既有节内清单 / 问句扩展，无迁移、无 CI 断言）；#651 仅补白名单一行；#654 仅加写入锚点与读取标注，不改 §1 裁决链；全部为「建议 + 默认」文字补强，不加自检断言或 CI 门禁。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有节内文字 / 清单补强，无同步清单结构 / 默认行为 / 断言变化（对齐 v1.85.x 同类先例）。
+
+## v1.86.0（2026-12-03）
+
+MINOR 单提案 Batch 2（tplmate issue #646 后半——需求 / 设计语义评审方法，同日接续 v1.85.3 确认门；拍板：一份 prompt 双节、编号 25 顺延）：
+
+- **新增 `ai/prompts/review/25-semantic-review.md`**：需求语义评审（**四来源反问法**——习惯 / 管理惯例 / 主流默认 / 边界场景，核「需求集合缺员」类隐含期待）+ 设计语义评审（**断言可兑现性核查**——强断言逐条核对兑现位置，悬空职责单列）双节；产出一律按 `ai/document-lifecycle-rules.md` §6.1 / §6.2 候选结构登记，人工裁决后才回填；触发入口 = 三评审命令第 0 步确认门选中「语义」维度（v1.85.3），也可单独点单执行。
+- **`ai/document-lifecycle-rules.md` §6.0.1**：实体生命周期四问后补生成侧完备性第二类扩展指针——四问管实体 CRUD 缺员，行为 / 流程 / 运维类隐含期待按语义评审检查，触发时点同四问。
+- **`ai/review-guide.md` §5**：补一行与其他机制的关系——总纲管时点触发矩阵，确认门管范围对齐，语义评审管语义核查，互补不重复（triage 补强 ①）。
+- **`template-sync.json` files_all +1**：新 prompt 随下行同步到派生项目。
+- 边界：不替代 16 结构审计与 19 阶段评估（增量执行）；与 `implementation-lifecycle-rules.md` §5.1 六问分工声明写入 prompt（六问查有无答案，本评审查断言与落点一致性）；不加自检断言或 CI 门禁（方法有效性为语义判断）。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check` + L3 e2e（MINOR 判据：新增 prompt 进 files_all，新增一类评审能力入口 / 下游同步结构）。
+
+## v1.85.3（2026-12-03）
+
+PATCH 单提案 Batch 1（tplmate issue #646「评审范围确认门 + 需求 / 设计语义评审机制」前半——确认门先行，2026-12-03 C1 triage 落点核实全部属实；用户拍板拆 3 批：本批 PATCH 确认门 / 下一批 MINOR 语义评审 prompt / 末批归档）：
+
+- **`ai/commands/docs-system-audit.md` / `docs-checklist.md` / `docs-evaluation.md`**：执行流程各新增第 0 步「评审范围确认门」——执行前输出评审范围声明（评审对象、维度（结构 / 语义 / 两者）、是否分需求与设计轮次、输出物与落盘位置、预计深度），等用户确认后再执行后续步骤；自然语言触发评审且范围不明时，优先建议经 `scenario` 元命令产出引导计划确认后再路由（不新造机制，挂接既有元命令语义）。
+- **提案入库**：`_governance/_proposals/TEMPLATE-UPGRADE-review-scope-gate-semantic-review.md`（#646 全文落盘；去重章节补 `ai/review-guide.md` 总纲互补关系——triage 补强 ①）。
+- 边界：只加范围对齐步，不改三命令审计 / 检查 / 评估维度与既有断言；语义评审方法随 Batch 2（MINOR）落地；与 `docs-system-audit`「同步后审计模式」不冲突（确认门只确认范围）。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：命令流程小步补强，无默认行为 / 同步结构 / 断言变化（对齐 v1.83.x 同族先例）。
+
+## v1.85.2（2026-12-02）
+
+PATCH 单提案（gmbl_project issue #636「观察记录（hotspot / pitfall）本地提炼 staging 自动执行——summary 入库『识别并询问』边界不变」，2026-12-02 C1 triage 缺口属实——§4.2 / §4.3 达阈值仍为「提示 + 询问」，本地提炼无独立自动时点，与 v1.83.4 §6.1 handoff rollup 自动执行同族不对称；用户拍板按提案 §3 原样落地，跨仓实例声明经提案方确认属实）：
+
+- **`ai/session-rules.md` §4.2 / §4.3**：各改一处「累计汇总触发」条目——达阈值处置从「提示并询问是否提炼入库」改为五点 staging 口径：①本地提炼 staging 自动执行（草稿写 `<对应目录>/pending-summary-draft.md`，已提炼单条标注「已纳入本地草稿（待入库）」并归档至 `<对应目录>-archive/`，再次达阈值在既有草稿上追加）；②计数口径随动（阈值改为「未被 staging 草稿纳入的本地记录 ≥3 份」，staging 后清零、挂项不再复发）；③收尾汇报一行带过；④**入库维持人工**（`SUMMARY.md` 写入保持「识别并询问」，用户确认后以 staging 草稿为底稿审阅入库，不再重新提炼）；⑤登记合并纪律同款适用（同会话 / 同日只做一次 staging）。
+- **§4.2 概述行随动**：「累计 ≥3 份即按 rollup 流程提示」改为「按触发条目自动执行 staging、不挂项等待裁决」——防规则内自相矛盾（triage 校正 ②，同 v1.83.6 衔接句先例）。
+- **§4.3 归档目录注记**：`.ai/pitfalls-archive/` 为既有口径；`.ai/token-hotspots-archive/` 首次引入、类比前者（triage 校正 ①——原提案「均在既有目录内」措辞失准）。
+- 边界：不改入库「识别并询问」边界（v1.83.4 裁决原样保持）、不加断言或 CI 门禁、不改单条「默认写入」口径、§6.1 handoff rollup 不动；§4.2 第二条 bullet（已有 SUMMARY 后新增 ≥3 份提示更新）保留原样，入库侧提醒与新机制并存（triage 校正 ③）。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：本地 gitignored 材料自动维护同族收尾，无断言 / 同步结构 / 入库边界变化（对齐 v1.83.4 同族判据）。
+
+## v1.85.1（2026-12-02）
+
+PATCH 单提案（gmbl_project issue #632「项目术语集分区组织与辅助区结构补强——五字段基线的真实项目落地实例」，2026-12-02 C1 triage 缺口三项属实——分区兼容未显式 / 辅助区无可选落点 / 迁移映射惯例缺失，均为 §7.2 实查核实；用户拍板按提案 §3 原样落地）：
+
+- **`ai/document-lifecycle-rules.md` §7.2**：五字段基线条目区「力度」条目前增补三小条（保持建议 + 默认力度）——①**分区组织兼容**：术语量大的项目可分区组织（如「领域术语 / 项目工作术语」），每区表头均为五字段，分区是组织层不是第二格式、不构成对基线偏离；②**辅助区可选落点**：缩写速查与禁用 / 归一反向表可附于术语表后（列结构项目自定，反向表建议含「统一口径 / 依据」列），启用辅助区的项目评审对照时辅助区与主表同扫；③**存量迁移映射惯例**（自愿对齐，不追溯）：旧「英文」列 → 术语列括注「术语（english）」、旧「禁用同义词」列 → 并入「同义词与禁用别名」列加「禁用：」前缀（正向同义词用「同义词：」前缀）、无条目记「—」。
+- 边界：不改五字段列集、不改 prompts 触发点、不引入 check-template 断言或 CI 门禁、不改 `template-sync.json`；存量项目不强制迁移。
+- 提案方实例：gmbl `docs/glossary.md`（2026-12-02 已完成五字段 + 分区 + 辅助区改写）作为已运行对照样本；issue 正文头部状态行滞后经提案方确认，仅标注不处理（triage 校正记录见提案 §3）。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有机制澄清 + 可选增量补强，无默认行为 / 同步结构 / 断言变化（对齐 v1.83.5 同类先例）。
+
+## v1.85.0（2026-12-02）
+
+MINOR 单提案（LUMEN_demo_T2.1 issue #625「CDP 浏览器探针通用坑清单——四则高频假信号防误判口径」，用户已拍板回流；单日四坑实锤、约 15 轮探针重跑 15-30k token 量级；2026-12-02 C1 triage 引用失真校正 1 处（见下）；用户拍板「按推荐执行」）：
+
+- **新增 `template-docs/templates/cdp-probe-pitfalls.md`**：浏览器探针运行后假信号判读四则——①隐藏 DOM 副本吞噬 focus（防：可见性过滤查询）；②无头 CDP Enter 不触发 button 原生激活（防：JS click 等价路径并注明理由）；③重渲染替换焦点节点 + disabled 快照（防：固定帧数逐帧补聚焦跳 disabled）；④computed 声明字符串 ≠ 生效值（防：以 size / rects 类生效属性断言）；共性原则「先取证假设再跑全量断言」；无断言无门禁（判读语义无法机械化）。
+- **`template-docs/profiles/web-fullstack-profile.md`**：WSG 表后一行指针单向指向判读卡——写前设计权威仍在 WSG-005 / `docs/09-verification.md`。
+- **`template-sync.json`**：`files_all` +1（MINOR 判据）。
+- **triage 校正 1**：提案称「模板探针三查」为模板既有机制，实查模板全域零命中——系 LUMEN 项目侧实践误标；按先期核实纪律（#485 悬空引用先例）改述为「部分派生项目的写前自查实践」，指针锚点改挂确实存在的 WSG-005；校正随关闭评论说明。
+- 边界：无强制行为变化——判读参考卡派生项目按需启用；探针设计权威不变。
+
+验证：L3 e2e 自动回归 + 全量自检 + md-clean 触达面 + `git diff --check`；minor 判据：同步清单新增模板文件。
+
+## v1.84.0（2026-12-02）
+
+MINOR 单提案（LUMEN_demo_T2.1 issue #624「版本收口锚点速查清单模板化」，用户已拍板回流；2026-12-02 C1 triage 落点核实属实——templates 目录无收口清单、§7.1 回写职责表在位可挂单向指针；用户拍板「按推荐执行」）：
+
+- **新增 `template-docs/templates/release-closing-checklist-template.md`**：派生项目版本收口的逐件执行速查卡兼完整性核对器——必做件表（VERSION / CHANGELOG 顶条与 PLAIN 成对 / 演进链追加含单行巨段链禁拼接坑 / 验收记录小节顺延 / 任务卡回填五要素）+ 按需件表（契约、schema、需求层、棘轮基线、入口刷新、评估落盘、UI 基线、多端壳版本去形态化示例行）+ 版本判定速查 + 维护约定（以最新实批回填自愈，无自检断言）。
+- **`ai/implementation-lifecycle-rules.md` §7.1**：尾部一行指针单向指向速查卡——职责权威仍在 §7.1，卡只管「写在哪、什么格式、有什么坑」，不复制职责判定。
+- **`template-sync.json`**：`files_all` +1（同步范围结构新增，MINOR 判据）。
+- 实施校正：文件名按 templates 目录既有惯例定为 `release-closing-checklist-template.md`（提案原名 `*.template.md`）。
+- 边界：无强制行为变化——速查卡派生项目按需启用；与 MAINTAINERS §3 发布 Checklist（模板仓专用不下行）受众不重叠。
+
+验证：L3 e2e 自动回归 + 全量自检 + md-clean 触达面 + `git diff --check`；minor 判据：同步清单新增模板文件。
+
+## v1.83.7（2026-12-02）
+
+PATCH 单提案（LumiOne-Framework issue #629「Codex CLI 在 PowerShell 下的多行补丁参数失败分流」，2026-12-02 C1 triage 缺口属实——执行层规则零覆盖，母仓 2026-11-07 pitfall 已实锤同根因（`.bat` 包装器 `%*` 转发失真 → 直调原生补丁入口成功）但未升格为执行规则；用户拍板「按推荐执行」；triage 校正 1：提案拟改的 ai-cli-setup 落点经核实已有同款症状行（v1.77.3 症状速查表「补丁 End Patch 类报错」行，处置口径一致），按先期核实纪律不重复改写，落点收敛为 rules-core §4 单点 + 既有症状表指针）：
+
+- **`ai/rules-core.md` §4**：新增「工具补丁 / 多行文本传参失败分流」条（置于跨 Shell 预检与沙箱 spawn 分流之间）——补丁 / 多行文本经包装器转发反复失败时，先停止并保留命令形态、目标路径、退出码与最小错误片段；不得虚报「已落盘」、不得同 Checkpoint 连续改写重试；换经验证、获授权的原生等效入口以最小补丁先验证参数传递；根因定位前不得断言上游工具全局缺陷、不得借排查绕过沙箱或授权边界；附 ai-cli-setup 症状速查表指针。
+- 边界：执行层分流补充，无新能力 / 同步清单 / 断言变化；ai-cli-setup 症状速查表既有行不变（两层互为执行层 ↔ 工具文档指针）；不放宽沙箱 / 授权边界与高风险单步确认。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：执行层止损分流补充，不改变默认行为与同步结构。
+
+## v1.83.6（2026-12-02）
+
+PATCH 双提案合并（meeting-minutes issue #627「Git 成功退出但伴随权限警告时的失败域判定」+ LumiOne-Framework issue #628「快速续接中 Git 辅助配置权限警告的分流」，2026-12-02 C1 triage 判定为同一优化合并实施——两案同日同现象：`git status` 等检查退出码 0 但伴随全局 ignore 文件 Permission denied 警告，AI 依「权限不足即停」把整体任务过度停报；用户拍板「按推荐执行」）：
+
+- **`ai/rules-core.md` §4**：新增「成功退出但伴随辅助能力警告的分流」条——退出码 0 但 stderr 伴随权限 / sandbox / network 类警告时按失败域逐项定级：关键事实 `pass` 可续无依赖只读工作、受影响能力 `fail / 受限`、依赖项 `not-checked` 先停止；不虚标整体 pass、不扩张为整体失败即停；警告如实带出，关键字段缺失或存在状态变更风险仍失败即停；不得临时覆盖配置掩盖警告。
+- **`ai/session-rules.md` §3.1**：裁决规则补衔接句——警告场景下已取得事实照常采信并输出恢复摘要，不一概判 `handoff stale` 或 Git 整体不可用；最低事实字段无法取得时如实说明恢复未完成。
+- **`ai/session-rules.md` §3.3 第 4 条**：补「成功退出 + 辅助警告不触发整体失败即停」边界句，权威分类单点落 rules-core §4，不双写。
+- 边界：纯条款澄清，无新能力 / 命令 / 同步清单 / 断言变化；`resume.md` 摘要格式唯一权威源地位不变；不放宽 push / PR / 合并等高风险单步确认。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有失败域条款的分类澄清，不改变默认行为与同步结构。
+
+## v1.83.5（2026-12-01）
+
+PATCH 单提案（tplmate 派生项目回流 issue #620「文档评估 Prompt 的同会话增量读取指针」，2026-12-01 triage 缺口属实；用户拍板「落地，含 16 同款」——超出提案原文最小边界同款扩展 16-docs-system-audit）：
+
+- **`ai/prompts/review/19-docs-evaluation.md`**：「请先阅读」清单首条后补一行同会话增量读取指针——已按 `ai/index.md` 任务路由读取、此后未被修改的规则文件按 `session-rules` §3.2 复用不重复整读（首次进入评估任务、规则被修改或同步后仍全量读取）。
+- **`ai/prompts/review/16-docs-system-audit.md`**：开头读取指令后补同款一行（triage 评估确认同款缺口，用户拍板扩展）。
+- 边界：复用既有 §3.2 机制，不新增第三套口径；triage 校正——`ai/index.md:29` 路由表脚注已有同会话复用总则，本版为执行点显式化补强（与 12-sync-template「diff 定向重读」先例同构），非从无到有。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：Prompt 读取指令补强，无行为触发点 / 同步结构 / 断言变化；L3 e2e 豁免（PATCH 口径）。
+
+## v1.83.4（2026-12-01）
+
+PATCH 单提案（LUMEN_demo_T2.1 派生项目回流 issue #610「续接记录 §6.1 rollup 自动执行 + 登记合并纪律 + 指标口径修正」，2026-12-01 triage 缺口属实——现行 §6.1 / §4 收尾自检仍为「提示 rollup」提示型口径，引用 #314 已实查 CLOSED；triage 校正 2：姊妹草案引用为来源仓本地草案、现行触发已是双口径故本版补的是口径收紧与覆盖面而非新增双口径；用户拍板「按提案落地」）：
+
+- **`ai/session-rules.md` §6.1**：触发行补「自上次 rollup」限定 + 行数口径对「巨段单行」漏报注记，处置从「提示 rollup」改「按自动执行口径执行」；触发条目后追加三条——**自动执行口径**（达阈值当次收尾直接执行压缩归档，不再挂项待裁决；手术安全三件套 = 术前 `.bak` / 按脚本文件执行 / 完整性对账；§4.2/§4.3 summary 入库「识别并询问」边界不变）、**登记合并纪律**（同会话 / 同日多批次只追加一条终态 checkpoint）、**覆盖面**（前卡链 + 元数据快照链随 rollup 一并压缩为 historical 行）。
+- **`ai/session-rules.md` §4 收尾自检**：「handoff rollup 自检」行表述同步改为「达阈值 → 当次收尾执行」。
+- 边界：handoff 为 gitignored 本地文件，无自检断言 / CI 门禁（与现行同口径）；不改变 §1 裁决链优先级；§4.2/§4.3 入库询问边界不变。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：既有小节口径收紧 + 条目追加，无新章 / 无断言 / 无同步结构变化；L3 e2e 豁免（PATCH 口径）。
+
+## v1.83.3（2026-12-01）
+
+PATCH 单条修复（`TOOL-STATUS-001` 观察层计数口径——v1.83.1 落地当日首跑即暴露，hotspot 第十八批 §0 / §19 同批留痕；清账轮拍板顺手修）：观察层原按**全文 Contains「汇总状态 + 未汇总」**计数，已汇总记录正文提及标记词即被误计入（首跑 hotspot 显示 8，标记行口径真值 2，实锤误报 2 份 rollup 任务记录）→ 改为**标记行级解析**：仅行首 `- 汇总状态` 前缀的标记行参与判断，无标记行不计（真值由 SUMMARY 覆盖清单兜底）；`.ps1` / `.sh` 双实现同口径修正。
+
+- 边界：仅观察层计数逻辑；五层结构 / 只读红线 / 退出码 / TOOL 表登记行均不变。
+
+验证：双端复跑对齐（清账后本地未汇总 0，两实现 observations 0/0）+ 只读红线（运行前后 `git status` 零变化）+ 全量自检；patch 判据：advisory 展示工具内部口径修正，无行为面 / 同步结构 / 下游变化；L3 e2e 豁免（PATCH 口径）。
+
+## v1.83.2（2026-12-01）
+
+PATCH 单提案（模板维护者自产 `TEMPLATE-UPGRADE-release-trio-explicit-checklist`——三犯立案当轮同会话 triage → 实施；家族三次触发（2026-11-09 / 11-15 / 12-01）均被 v1.75.5 断言 fail-visible 拦截，检测侧已闭环，本版补写入侧执行节点措辞）：
+
+- **`MAINTAINERS.md` §3 发版 checklist 第 6 条**：措辞显式化为「发版三件套同批更新：根 `VERSION` + `CHANGELOG.md` + `CHANGELOG-PLAIN.md`（三处顶部版本一致）」——执行节点按 checklist 字面执行即覆盖三件。
+- **`CONTRIBUTING.md` §4 版本纪律末条**：补「模板仓存在 `CHANGELOG-PLAIN.md` 时三件套同批更新」措辞，与 MAINTAINERS 同批（单一语义源两处同步，防双写漂移）。
+- 边界：不新增 check-template 断言 / 发版步骤 / 门禁（检测侧 v1.75.5 已闭环）；不触派生侧 implementation-lifecycle §7.1（已有条件措辞）；「家族零第四犯」为观察口径，不设专门门禁（反过度治理）。
+
+验证：全量自检 + md-clean 触达面 + `git diff --check`；patch 判据：治理说明补强，无断言 / 同步结构 / 下游必做流程变化；L3 e2e 豁免（PATCH 口径）。
+
+## v1.83.1（2026-12-01）
+
+PATCH 单提案（模板维护者自产 `TEMPLATE-UPGRADE-status-dashboard`——2026-11-18 triage 候选留档，触发 = launcher dogfood 复盘点；2026-12-01 复盘点拍板**显式豁免转实施**：launcher 判据①②未达成（两周零实战）不构成反证，状态感知痛点有独立实证（单日 3+ 次手动五层聚合）；W-001~W-004 + W-5 全决议）：
+
+- **新增 `scripts/status-dashboard.ps1` + `status-dashboard.sh`（TOOL-STATUS-001）**：五层只读聚合——①版本（本仓 `VERSION`）②账本（复用 `check-registry-drift.ps1` 结论，不重新比对，W-003）③观察（本地未汇总 pitfall / hotspot 计数 + rollup 阈值提示）④会话（handoff 行动卡 `State` 行 + Updated-at / checkpoint 计数）⑤工作区（git 脏项 / stash / worktree 摘要）；数据源缺失降级显示不报错；退出码恒 0（advisory 展示）。
+- **登记与清单随动**：`scripts/README.md` §1（模板仓专用 5 类 6 文件 → 6 类 8 文件）+ §2.2 能力总览 + §2.3 运行契约增 `TOOL-STATUS-001` 行（v1.79.4 固定步：登记与改动同批）；`scripts/check-template.sh` 模板专用脚本边界断言枚举 +2；`launcher-menu.json` 菜单项 +1（script 类 scope=maintainer，清单指向 advisory 天然覆盖）。
+- **红线**：只读 + 展示 ≠ 授权（行动卡决策权不变，`State` 行原样透传、不复制「推荐下一步」）；默认不联网；W-002 模板仓专用不下行、不进 `template-sync.json`（无同步清单增量）；`.ps1` 纯 ASCII 源码、中文经数据源透传（launcher 先例）。
+
+验证：全量自检（新增 2 件模板专用脚本断言自动覆盖：存在 + 不回流 + Template-only notice）+ md-clean 触达面 + `git diff --check` + 双端冒烟 + 只读红线验证（运行前后 `git status` 零变化）；PATCH 判据：可选只读工具、默认行为不变、模板仓专用不触同步结构；L3 e2e 豁免（PATCH 口径）。
+
+## v1.83.0（2026-12-01）
+
+MINOR 单提案（tplmate 派生项目回流 issue #604「项目术语集（glossary）管理机制」，2026-12-01 triage 引用核实全实——docs 白名单无 glossary、02-srs「（术语表位置）」悬空指针实证、提出方已完成真实试点；triage 校正 1：16-docs-system-audit 现无术语专查，本版为「新增条件检查项」而非提案表述的「对照物升级」；gmbl 未回流存料与本版结构冲突（A/B/C/D 四区 vs 五字段表），采五字段为准，gmbl 存料待按新结构改写再回流）：
+
+- **`ai/document-lifecycle-rules.md` 新增 §7.2「项目术语集（docs/glossary.md）」**：落点（项目产出区唯一权威源，与 `template-docs/glossary.md` 模板词汇索引分层不混写）+ 五字段表结构（术语 / 定义 / 同义词与禁用别名 / 来源锚点 / 状态）+ 三触发点（需求阶段建种子 / 生成精修查登 / 评审对照）+ 变更传播指向 §9 + 力度建议默认无断言、Lean 可裁剪。
+- **docs 根目录白名单增补 `glossary.md`（可选）**：`ai/global-rules.md` §5 与 `docs/README.md` §4 同步措辞。
+- **02-srs 悬空指针落点明确**：`template-docs/docs-scaffold/02-srs.md` §0.1.1「定义」指向 `docs/glossary.md`；`ai/doc-standards/02-srs.md` 概述章「定义」字段同步。
+- **生成 / 精修触发**：`ai/prompts/docs/00` 增硬约束条 20、`ai/prompts/docs/04` 增条 19——新概念首现查术语集、无则登记候选（定义 + 来源锚点）、歧义 / 高频术语人工确认转已确认。
+- **评审对照**：`ai/prompts/review/16` 增维度 10（条件项）、`24` 表述语气条补对照句——启用术语集的项目以其为权威对照，未启用维持 §10 泛化检查并可建议补建。
+- 边界：`docs/glossary.md` 本身是项目件**不入** `template-sync.json`（只改规则与 scaffold，无新增同步文件）；存量派生项目不追溯改写，渐进适用；不新增命令入口。
+
+验证：全量自检（`check-template.sh --summary`）+ md-clean 触达面 + `git diff --check` + L3 e2e（R1-R3 自动回归，R4-R6 触达面豁免）；MINOR 判据：新增下游行为触发点（全部派生项目的文档生成 / 精修 / 评审环节）+ docs 根目录白名单变化。
+
+## v1.82.1（2026-12-01）
+
+PATCH 单提案（gmbl_project 派生项目回流 issue #605「命令失败后的续接留痕不应被『失败即停』阻断」，2026-12-01 triage 属实——既有 spawn 类例外（v1.77.3）仅覆盖进程创建类错误，一般命令失败无同等边界；litmate 同主题提案已并入该 issue 评论，落点采 litmate 最小版 + AGENTS.md 入口指针，`ai/rules-core.md` §4 不动）：
+
+- **`ai/session-rules.md` §3.3 第 4 条（失败即停）**：停止范围收敛到失败域——同一失败域内的连续重试 + 依赖该失败结论才能安全执行的后续远端 / 写入 / 验证动作；与失败域互不依赖的登记 / 收尾类工作不因此阻塞；第 2 条高风险单步确认不变；spawn 分流句原文不动。
+- **`ai/session-rules.md` §3.3 第 7 条（续接可恢复）**：失败后独立登记边界——登记 / 收尾类工作闭列举（handoff / token-hotspots / pitfalls / 回复内收尾汇报）+「不依赖失败结论、不改变失败域处置」前置声明 + 受支持写入方式一次替代；写入结果分级（可写→记录失败事实、未验证项、下一步与 Git 锚点；确实不可写→回复内可复制最小续接摘要并标明「未落盘」，不得伪称落盘）。
+- **`AGENTS.md` Checkpoint 节拍失败条**：入口句补一行指针指向 `ai/session-rules.md` §3.3 第 4 / 7 条，防入口摘要把安全留痕解释成违例。
+
+边界：不放宽 push / PR / 合并 / 依赖安装等高风险确认门禁；不新增平行重试机制；`ai/rules-core.md` §4 不动（一般原则涵盖 spawn 特例，二者不冲突）。
+
+验证：全量自检（`check-template.sh --summary`）+ md-clean 触达面 + `git diff --check`；PATCH 判据：既有行为规则冲突边界澄清 + 有限例外，无新能力层级 / 下游采用面 / 同步结构变化（CONTRIBUTING §4 兼容性默认规则）；L3 e2e 豁免（PATCH 口径）。
+
 ## v1.82.0（2026-11-28）
 
 MINOR 单提案（meeting-minutes 派生项目回流 issue #589「技术选型主流性评审与形态 profile 选型推荐约定」，2026-11-28 triage 实质成立但落点重拟 3 处校正：①「global-rules §5.4 UI 默认基线」不存在（实际为 `doc-standards/ui-prototype-strategy.md`）；②web-fullstack-profile §10 实为「承载方式默认判据」（模式同构、对象是 UI 承载）；③P1 原落点 global-rules L0 不成立（L0 为代码原则基线）→ 维护者拍板落点改 ADR 字段表 + tech-env-evaluation，不动 global-rules）：
