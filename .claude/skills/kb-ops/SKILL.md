@@ -12,6 +12,7 @@ description: >-
 > 项目自有文件：位于 `.claude/skills/`，不在 `template-sync.json` 同步清单内，模板同步不覆盖。
 > 与场景剧本 `knowledge/scenarios.md` K3 / K4 / K5 同源，是其「执行层」；与剧本冲突时以剧本为准。
 > 零依赖设计：不配脚本，全部用会话内 grep / WebFetch 完成；未来量大再评估是否加抽取脚本（需另行登记 §2 例外）。
+> 只读总览查看器的生成脚本在 `kb-viewer` 技能，不属本技能。
 
 ## 1. 用户说法
 
@@ -62,6 +63,8 @@ description: >-
 | 3 | 版本留痕 | 对齐 §2.4 口径 | 单条修正记 PATCH：VERSION / CHANGELOG / CHANGELOG-PLAIN 各补一行 |
 | 4 | 提交 | 入库留痕 | commit（`knowledge: 评审通过 <ID>…（vX.Y.Z）`）；push 前确认 |
 
+- 评审状态变更后重建查看器（`kb-viewer` 技能脚本）：`knowledge/viewer.html` 随本次 commit 一并入库，不单独计版本。
+
 **② 回流提名（路由 K3）**：按 `knowledge/scenarios.md` K3 原流程执行（核实跨 ≥2 项目实证 → 起草 `_proposals/TEMPLATE-UPGRADE-*.md` → 本仓状态标注 → 提交母模板收件箱）。本技能只做入口识别，不重复 K3 步骤。
 
 ## 6. 操作三：核验链接（场景 K5）
@@ -74,6 +77,7 @@ description: >-
 | 4 | 确认与留痕 | 写入前确认（rules-core §2） | 回写前列出全部将变更的行等确认；批量核验记 PATCH |
 
 - 访问失败 ≠ 来源失效（可能是网络 / 临时 403）；连续两判才建议人工复核，不单次定死。
+- 核验列回写后重建查看器（`kb-viewer` 技能脚本）；健康度板块的核验逾期列表随之刷新。
 
 ## 7. 写入边界（硬约束）
 

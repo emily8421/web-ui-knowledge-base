@@ -151,8 +151,10 @@ S0 输入判定 → [G1 范围确认] → S1 许可核验 → [G2 许可结论�
 3. `git add <显式路径>`（**绝不 `-A`**；`docs/env/local-env.md` 与 `docs/inputs/input-review-report.md`
    是有意未跟踪文件，保持不动）
 4. commit；push 单独确认后执行，看 GitHub Project Check 绿
-5. 更新 `.ai/session-handoff.md`（本地文件，不提交）
-6. 对照 K1 完成判据汇报：登记行含核验状态 · Case 含观察 + 排除 · 用户已评审（或明确留 candidate）· CI 绿
+5. 重建查看器：`PYTHONUTF8=1 python .claude/skills/kb-viewer/scripts/build_viewer.py`
+   （知识内容有变即重建；`knowledge/viewer.html` 随本 commit 一并入库，不单独计版本）
+6. 更新 `.ai/session-handoff.md`（本地文件，不提交）
+7. 对照 K1 完成判据汇报：登记行含核验状态 · Case 含观察 + 排除 · 用户已评审（或明确留 candidate）· CI 绿
 
 **草稿模式**：任一时刻用户说「先只出草稿」→ 在 G3 后直接收尾（写 handoff 不写库）。
 
