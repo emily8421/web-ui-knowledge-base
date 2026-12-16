@@ -9,6 +9,25 @@
 
 模板版本采用三段式 `vMAJOR.MINOR.PATCH`，以根目录 `VERSION` 为单一审计入口。版本是发布边界，不是提案数量边界；提案收件箱增长不触发版本递增，只有合并到同步范围内并改变模板行为或下游同步判断的 PR 才判断 `PATCH / MINOR / MAJOR`。`ai/global-rules.md` 顶部仅记录全局规则自身版本。
 
+## v1.86.12（2026-12-15）
+
+PATCH 单回流提案（LUMEN_demo_T2.1 回流 issue #691「评估维度补『新功能 × 既有全局行为』交互矩阵检查项」；C1 2026-12-15 triage 引用核实属实——与 §5.1 六问互补不重复（六问管「模块能否开工」，本项管「评估维度枚举完整性」），`ai/` 全域检索确认无同款检查项；实例：文档多标签改造把旧单选清空语义机械映射为新状态域语义，切换空间清空用户工作集且持久化被覆盖写掉，需独立批次修复；用户拍板「都按建议办」——落点 `ai/doc-standards/frontend-interaction.md`）：
+
+- **`ai/doc-standards/frontend-interaction.md` §5 审计 checklist +1 行**：「新状态域 / 新交互改造接入既有功能面时，是否枚举既有 reset / clear / 清空 / 选中态类全局钩子并逐一重问其语义在新状态域下仍成立；『映射旧调用点』不等于『审视旧语义』」——把与新功能交互的「既有全局行为」补进前端交互设计评估维度。
+- 边界：单文件单行清单项；纯人工评估提醒，不引入 check-template 断言（语义是否成立无法机械化，与 §5.1 六问「不引入断言」同口径）；免 MECH/TOOL 登记（#661 先例同判）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：单行清单项增补，无新能力层级 / 下游采用面 / 迁移（PATCH 豁免 e2e 回归）。
+
+## v1.86.11（2026-12-15）
+
+PATCH 双回流提案合批（agent-system-template 回流 issue #686「同步路由条目对 session-rules 的章节级标注（范围修正版）」+ issue #687「staging 归档目录的 .gitignore 启用仓自维护提醒」；C1 2026-12-15 triage 引用核实均属实——路由条目现行文本确为 `§3.3 / §3.4`、§4.1 主目录提醒句实存而 §4.2 / §4.3 归档句确无 .gitignore 自补提醒；用户拍板「都按建议办」——#686 方案 A / #687 落点① 集中式 / 同源同族聚合单 PR）：
+
+- **`ai/index.md` 路由表「派生项目下行同步」条目**：`ai/session-rules.md §3.3 / §3.4` 扩为 `ai/session-rules.md §3.2 / §3.3 / §3.4 / §4 / §5 / §6`——v1.85.2 / v1.86.10 staging 新规使 §4 成为所有长任务（含同步任务）的收尾执行项，标注集必须包含 §4 / §5 / §6，防按标注读取的 AI 丢失收尾 staging 义务；同步任务 session-rules 读取面降约 25-30%（§1 / §2 / §3.1 / §7 / §8 可裁，脚注「标注外内容仍读全文」兜底边缘场景）。
+- **`ai/session-rules.md` §4.1 提醒句延伸**：同句追加「启用 staging / rollup 机制的仓还须补 `.ai/token-hotspots-archive/`、`.ai/pitfalls-archive/` 等归档目录条目（同属各项目自维护）」——消除「主目录有提醒、归档目录无提醒」的不对称（agent-system-template 2026-12-13 实例翻车根因：v1.86.10 下行同步带来 staging 新规后首次归档，归档目录不在本地 `.gitignore`，`?? .ai/` 四份未跟踪残留需收尾修复）。
+- 边界：两文件均在同步清单内；纯读取面声明 + 文字提醒，无机制行为 / 清单 / 断言变化；免 MECH/TOOL 登记（#661 先例同判）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：兼容性文档增强（路由读取面声明细化 + 文案提醒），默认行为 / 同步清单结构 / 下游必做流程不变（PATCH 豁免 e2e 回归）。
+
 ## v1.86.10（2026-12-11）
 
 PATCH 双提案合批（`TEMPLATE-UPGRADE-fixture-verification-discipline` + `TEMPLATE-UPGRADE-staging-enumeration-step`——pitfall 观察转立案：前者源自 2026-12-10 预检脚本实施批两缺陷「代码审阅未拦、临时 fixture 实测当场全拦」；后者源自 2026-12-11 hotspot 第二十批入库时枚举差额核对拦截 staging 草稿覆盖缺口（自述 6 份实为 9 份，漏网 3 份）；用户拍板两案均立案 / 同主题聚合合并实施 / PATCH）：

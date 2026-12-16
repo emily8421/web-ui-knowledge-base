@@ -191,7 +191,7 @@ token hotspot 是可选的 AI 协作观察记录，用于记录上下文读取�
 | 单条原始记录（默认） | `.ai/token-hotspots/YYYY-MM-DD-<task-slug>.md` | gitignored，**纯本地、不询问、不上传** |
 | 阶段汇总（提炼后的有价值结论） | `_governance/ai-records/token-hotspots/SUMMARY.md`、`_governance/ai-records/token-hotspots/summaries/` | **入库**，需用户确认并走 PR |
 
-单条记录是过程性材料，默认只本地保留；只有被提炼进汇总、值得跨会话 / 跨项目参考的结论才入库。派生项目启用此机制时，需自行在 `.gitignore` 补 `.ai/token-hotspots/`（`.gitignore` 不纳入下行同步，各项目自行维护）。
+单条记录是过程性材料，默认只本地保留；只有被提炼进汇总、值得跨会话 / 跨项目参考的结论才入库。派生项目启用此机制时，需自行在 `.gitignore` 补 `.ai/token-hotspots/`（`.gitignore` 不纳入下行同步，各项目自行维护）；启用 staging / rollup 机制的仓还须补 `.ai/token-hotspots-archive/`、`.ai/pitfalls-archive/` 等归档目录条目（同属各项目自维护）。
 
 当一次连续任务命中以下任一情况时，AI **必须在每次任务收尾（§4 触发点）做 hotspot 自检**：命中触发条件则默认本地写入 `.ai/token-hotspots/YYYY-MM-DD-<task-slug>.md`（不询问、不上传），不命中则跳过。默认写入是硬行为——不是“问用户是否记录”的可询问项：
 
