@@ -57,6 +57,7 @@ knowledge/
 ├── corpora/                   # 许可证允许镜像的第三方文本语料
 │   └── awesome-design-md/     #   MIT 语料镜像 + SOURCE.md
 ├── viewer.html                # 只读总览页（kb-viewer 技能生成的静态产物，非知识记录）
+├── index.json                 # AI 机器可读索引（同上生成产物：全部条目 ID / 等级 / 状态 / 场景标签 / 文件指针）
 └── SOP-collect.md             # 收集 SOP（新来源怎么进）
 ```
 
@@ -65,7 +66,8 @@ knowledge/
 - **收集新来源**：按 `SOP-collect.md` 走（登记 → 许可核验 → 抽取 → 分级 → 评审）。
 - **设计沉淀**：派生项目做完前端设计后，按 K6 场景 + `templates/design-deposit-template.md` 把设计决策沉淀回本仓（登记 `SRC-OWN-*` + 实证 Case + 模式回填）。
 - **查看总览**：浏览器打开 `viewer.html`（kb-viewer 技能生成的只读页面：来源清单 / 案例库 / 模式库 / 候选队列 / 健康度）；知识内容变更后由各流程收尾时重建。
-- **项目消费**：在项目参考分析（RA）里按 scope 查询本仓 + 母模板核心层，引用 ID；采纳 / 排除决定写项目自己的 RA。
+- **项目消费**：在项目参考分析（RA）里按 scope 查询本仓 + 母模板核心层，引用 ID；采纳 / 排除决定写项目自己的 RA。AI 消费入口：先读 `knowledge/index.json`（机器可读索引：全部条目 ID / 一句话 / 等级 / 状态 / 场景标签 / 文件指针）定位，再按 file 字段精读对应记录；人读总览打开 `viewer.html`。
+- **站点化 backlog**：知识条目 >150 或出现对外分享需求时，将本目录 Markdown 经静态站生成器（MkDocs Material / VitePress 类）发布为文档站（GitHub Pages）；触发条件与里程碑登记在 `docs/08-dev-plan.md` §4，当前不启动（Markdown 即数据源，届时无需迁移）。
 - **晋升提名**：本仓 reviewed 的模式若在 ≥2 项目实证有效，起草 `_proposals/TEMPLATE-UPGRADE-*.md` 回流母模板。
 
 ## 5. 边界（与母模板一致，不放松）

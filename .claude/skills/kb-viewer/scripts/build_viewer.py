@@ -51,6 +51,23 @@ def clean_cell(cell: str) -> str:
     return cell.strip().strip("`").strip()
 
 
+# 场景标签：按关键词从记录文本派生（启发式，诚实标注——不改变记录原文）
+TAG_RULES = [
+    ("多主题", ("多主题", "主题切换", "data-theme")),
+    ("深色主题", ("深色", "暗色", "dark")),
+    ("浅色主题", ("浅色", "亮色")),
+    ("工作台", ("工作台",)),
+    ("知识产品", ("知识库", "知识产品", "文档产品")),
+    ("表单", ("表单", "输入框")),
+    ("移动端", ("移动端", "mobile")),
+    ("营销页", ("营销",)),
+]
+
+
+def extract_tags(text: str) -> list[str]:
+    return [tag for tag, keys in TAG_RULES if any(k in text for k in keys)]
+
+
 def parse_sources(path: Path, warnings: list[str]) -> list[dict]:
     """解析 sources.md 登记表：表头行建「列名 → 下标」映射，仅接受含 SRC- 的数据行。"""
     rows: list[dict] = []
@@ -176,6 +193,8 @@ def parse_case_file(path: Path, warnings: list[str]) -> dict:
         "exclusion_count": count_table_rows("排除"),
         "pending_count": count_bullets("待复核"),
         "batch_like": len(header) < 3,
+        "tags": extract_tags(f"{title} {header.get('观察维度', '')} {header.get('观察输入', '')}"),
+        "file": f"cases/{case_id}.md",
     }
 
 
@@ -226,6 +245,8 @@ def parse_pattern_file(path: Path, kind: str, warnings: list[str]) -> list[dict]
             "not_applicable": f.get("不适用条件", ""), "source": f.get("来源", ""),
             "level": lm.group(1) if lm else None,
             "status": norm_status(status_raw), "status_date": first_date(status_raw),
+            "tags": extract_tags(" ".join([e["name"], f.get("类型与维度", ""), f.get("要解决的问题", ""), f.get("适用条件", "")])),
+            "file": path.name,
         })
     return out
 
@@ -271,16 +292,24 @@ tr.expandable{cursor:pointer}tr.detail td{background:var(--soft)}
 .warnbox ol{margin:6px 0 0;padding-left:20px}
 .empty{color:var(--muted);padding:20px 0;text-align:center}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.gsearch{position:relative;margin-bottom:10px}
+.gsearch input{width:min(520px,100%);padding:7px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.gres{position:absolute;top:40px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.10);max-height:340px;overflow:auto;z-index:9}
+.gres .grp{padding:5px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);background:var(--soft)}
+.gres .row{padding:6px 12px;cursor:pointer;font-size:13px}
+.gres .row:hover{background:var(--accent-soft)}
 </style>
 </head>
 <body>
 <header>
   <h1>Web UI 设计知识库 · 只读总览</h1>
   <div class="asof">数据截至（最大「最后核验」）：<span id="asof"></span> · 界面只读；评审 / 晋升 / 核验请走 AI 管理暗号（kb-ops）</div>
+  <div class="gsearch"><input id="gq" placeholder="全库搜索：ID / 名称 / 问题 / 场景标签…（如「深色主题」「工作台」）"><div id="gres" class="gres" hidden></div></div>
   <div class="stats" id="stats"></div>
   <nav id="tabs"></nav>
 </header>
 <main>
+  <section class="sec" id="sec-overview"><div id="v-overview"></div></section>
   <section class="sec" id="sec-sources"><div class="bar" id="f-sources"></div><div id="v-sources"></div></section>
   <section class="sec" id="sec-cases"><div class="bar" id="f-cases"></div><div id="v-cases"></div></section>
   <section class="sec" id="sec-patterns"><div class="bar" id="f-patterns"></div><div id="v-patterns"></div></section>
@@ -294,13 +323,18 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const tag = (v, cls) => v ? `<span class="tag ${cls || esc(v)}">${esc(v)}</span>` : "";
 const days = d => d ? Math.floor((Date.now() - new Date(d + "T00:00:00")) / 864e5) : null;
 const $ = id => document.getElementById(id);
+/* 全库检索扁平索引：来源 / 笔记 / 规律统一入口 */
+const FLAT = [];
+DATA.sources.forEach(s => FLAT.push({ t: "来源渠道", tab: "sources", id: s.id, txt: [s.id, s.title, s.type_dim, s.url].join(" "), tags: s.tags || [] }));
+DATA.cases.forEach(c => FLAT.push({ t: "拆解笔记", tab: "cases", id: c.id, txt: [c.id, c.title, c.dimensions].join(" "), tags: c.tags || [] }));
+DATA.patterns.forEach(p => FLAT.push({ t: "设计规律", tab: "patterns", id: p.id, txt: [p.id, p.name, p.problem, p.applicable].join(" "), tags: p.tags || [] }));
 
 /* ---------- 顶部 ---------- */
 $("asof").textContent = DATA.data_as_of || "—";
-const STAT_DEFS = [["SRC 来源", DATA.stats.sources], ["CASE 案例", DATA.stats.cases], ["Pattern", DATA.stats.patterns], ["Principle", DATA.stats.principles]];
+const STAT_DEFS = [["来源渠道", DATA.stats.sources], ["拆解笔记", DATA.stats.cases], ["设计规律", DATA.stats.patterns], ["设计原则", DATA.stats.principles], ["语料镜像", DATA.stats.corpora]];
 $("stats").innerHTML = STAT_DEFS.map(([n, v]) => `<span class="stat">${n} <b>${v}</b></span>`).join("")
-  + `<span class="stat">candidate <b>${DATA.stats.candidates}</b></span>`;
-const SECTIONS = [["sources", "来源清单"], ["cases", "案例库"], ["patterns", "模式与原则"], ["queue", "候选评审队列"], ["health", "健康度"]];
+  + `<span class="stat">候选待评审 <b>${DATA.stats.candidates}</b></span>`;
+const SECTIONS = [["overview", "总览"], ["sources", "来源渠道"], ["cases", "拆解笔记"], ["patterns", "设计规律"], ["queue", "候选队列"], ["health", "健康度"]];
 $("tabs").innerHTML = SECTIONS.map(([k, n], i) => `<button data-s="${k}" class="${i === 0 ? "on" : ""}">${n}</button>`).join("");
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -317,6 +351,44 @@ function filterBar(host, defs, placeholder) {
   return state;
 }
 const hit = (state, ...fields) => !state.q || fields.some(f => String(f || "").toLowerCase().includes(state.q));
+
+/* ---------- 总览（总账 + 分类地图 + 最能用） ---------- */
+const KIND_NAMES = { A11Y: "无障碍规范", DS: "设计系统", HAI: "人机协作指南", VIS: "视觉案例集", PROD: "产品案例", RES: "研究文章", CODE: "代码仓", OWN: "自家项目沉淀" };
+function renderOverview() {
+  const byKind = {}, cap = {};
+  DATA.sources.forEach(s => { byKind[s.prefix] = (byKind[s.prefix] || 0) + 1; cap[s.evidence_cap] = (cap[s.evidence_cap] || 0) + 1; });
+  const kindRows = Object.keys(KIND_NAMES).map(k =>
+    `<tr><td>${KIND_NAMES[k]}</td><td style="font-family:var(--mono)">${byKind[k] || 0}</td><td>${(DATA.sources.filter(s => s.prefix === k).map(s => esc(s.id.replace("SRC-", ""))).join("、")) || "—"}</td></tr>`).join("");
+  const reviewedCases = DATA.cases.filter(c => c.status === "reviewed");
+  const reviewedPats = DATA.patterns.filter(p => p.status === "reviewed");
+  const candPats = DATA.patterns.filter(p => p.status === "candidate");
+  const tagCounts = {};
+  FLAT.forEach(x => (x.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+  const chipHtml = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="tag" style="cursor:pointer" data-q="${esc(t)}">${esc(t)} ×${n}</span>`).join(" ") || "<span style='color:var(--muted)'>暂无场景标签</span>";
+  $("v-overview").innerHTML = `
+  <div class="card" style="background:var(--soft)">
+    <b>一句话总账：</b>知识库现有 <b>${DATA.stats.sources}</b> 个进货渠道、<b>${DATA.stats.cases}</b> 份拆解笔记、<b>${DATA.stats.patterns + DATA.stats.principles}</b> 条提炼规律、<b>${DATA.stats.corpora}</b> 份第三方设计分析全文（MIT 许可，可整篇查阅）。
+    其中 <b>${reviewedCases.length} 份笔记 + ${reviewedPats.length} 条规律已人工验讫</b>（现在最可靠）；${DATA.stats.candidates} 条候选待评审；各渠道链接全部核验可用。
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>进货渠道分类地图</h3>
+      <table><thead><tr><th>类型</th><th>数量</th><th>具体来源</th></tr></thead><tbody>${kindRows}</tbody></table>
+      <div class="meta" style="margin-top:6px">渠道可信度上限：A 官方规范 ×${cap.A || 0} · B 成熟设计系统 ×${cap.B || 0} · C 多案例一致 ×${cap.C || 0} · D 单案例 ×${cap.D || 0}</div></div>
+    <div class="card"><h3>现在最能用的（已验讫）</h3>
+      <b style="font-size:13px">设计规律 ${reviewedPats.length} 条</b>
+      ${reviewedPats.map(p => `<div class="body"><code class="id">${esc(p.id)}</code>｜${esc(p.name)}（${esc(p.level)} 级）</div>`).join("")}
+      <b style="font-size:13px;display:block;margin-top:8px">拆解笔记 ${reviewedCases.length} 份</b>
+      <div class="body">${reviewedCases.map(c => `<code class="id">${esc(c.id)}</code>`).join(" · ")}</div>
+      <div class="meta" style="margin-top:8px">候选规律 ${candPats.map(p => esc(p.id)).join("、") || "无"} 待实证。</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>按问题找（点标签全库搜索）</h3><div>${chipHtml}</div>
+  <div class="meta">想看明细点上方标签页；或在顶部搜索框直接搜 ID / 名称 / 问题 / 场景。</div></div>`;
+}
+renderOverview();
+$("v-overview").addEventListener("click", e => {
+  const c = e.target.closest("[data-q]"); if (!c) return;
+  const gq = $("gq"); gq.value = c.dataset.q; gq.dispatchEvent(new Event("input")); gq.focus();
+});
 
 /* ---------- 来源清单 ---------- */
 const srcState = filterBar($("f-sources"), [
@@ -382,6 +454,31 @@ function renderPatterns(st = patState) {
     : `<div class="empty">无匹配记录</div>`;
 }
 renderPatterns();
+
+/* ---------- 全库搜索（顶栏框 + 结果跳转） ---------- */
+function gotoTab(k) { const b = [...document.querySelectorAll("nav button")].find(x => x.dataset.s === k); if (b) b.click(); }
+const gq = $("gq"), gres = $("gres");
+gq.addEventListener("input", () => {
+  const q = gq.value.trim().toLowerCase();
+  if (!q) { gres.hidden = true; return; }
+  const hits = FLAT.filter(x => x.txt.toLowerCase().includes(q) || x.tags.some(t => t.toLowerCase().includes(q))).slice(0, 20);
+  const groups = {};
+  hits.forEach(h => (groups[h.t] = groups[h.t] || []).push(h));
+  gres.innerHTML = hits.length ? Object.entries(groups).map(([t, arr]) =>
+    `<div class="grp">${t}（${arr.length}）</div>` + arr.map(h =>
+      `<div class="row" data-tab="${h.tab}" data-id="${esc(h.id)}"><b>${esc(h.id)}</b> <span style="color:var(--muted)">${esc(h.tags.join(" / "))}</span></div>`).join("")).join("")
+    : `<div class="grp">无匹配</div>`;
+  gres.hidden = false;
+});
+gres.addEventListener("click", e => {
+  const row = e.target.closest(".row"); if (!row) return;
+  const tab = row.dataset.tab;
+  gotoTab(tab);
+  const inp = document.querySelector(`#f-${tab} input`);
+  if (inp) { inp.value = row.dataset.id; inp.dispatchEvent(new Event("input")); }
+  gres.hidden = true;
+});
+document.addEventListener("click", e => { if (!e.target.closest(".gsearch")) gres.hidden = true; });
 
 /* ---------- 候选评审队列（K4 可视化，纯只读） ---------- */
 function renderQueue() {
@@ -463,12 +560,14 @@ def build_data(root: Path, warnings: list[str]) -> dict:
     candidates = (sum(1 for s in sources if s["status"] == "candidate")
                   + sum(1 for c in cases if c["status"] == "candidate")
                   + sum(1 for p in patterns if p["status"] == "candidate"))
+    corpora_count = len(list(kb.glob("corpora/**/DESIGN.md")))
     as_of = max((s["last_verified_date"] for s in sources if s["last_verified_date"]), default=None)
     return {
         "data_as_of": as_of,
         "stats": {"sources": len(sources), "cases": len(cases),
                   "patterns": sum(1 for p in patterns if p["kind"] != "PRN"),
                   "principles": sum(1 for p in patterns if p["kind"] == "PRN"),
+                  "corpora": corpora_count,
                   "candidates": candidates},
         "sources": sources,
         "cases": cases,
@@ -525,7 +624,23 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     # 字节写入：UTF-8 无 BOM、LF 行尾（write_text 的 newline=None 会把 \n 翻译成 \r\n）；模板常量以换行结尾
     out_path.write_bytes(html.encode("utf-8"))
+    # AI 机器可读索引：派生项目 AI 先读本索引定位，再按 file 字段精读对应记录
+    index = {
+        "usage": "派生项目 AI 消费入口：先读本索引定位条目，再按 file 字段精读 knowledge/ 对应记录（记录原文即权威源）。"
+                 "使用纪律：引用记录 ID 与证据等级，D 级只作发散；采纳 / 排除决定写在消费项目自己的参考分析，不回写本仓。",
+        "data_as_of": data["data_as_of"],
+        "counts": data["stats"],
+        "sources": [{k: s[k] for k in ("id", "prefix", "type_dim", "title", "url", "evidence_cap", "status", "last_verified_date")}
+                    for s in data["sources"]],
+        "cases": [{k: c[k] for k in ("id", "title", "source_ids", "level", "status", "dimensions", "tags", "file")}
+                  for c in data["cases"]],
+        "patterns": [{k: p[k] for k in ("id", "kind", "name", "problem", "applicable", "not_applicable", "level", "status", "tags", "file")}
+                     for p in data["patterns"]],
+    }
+    index_path = out_path.parent / "index.json"
+    index_path.write_bytes((json.dumps(index, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     print(f"  已写入 {out_path}（{out_path.stat().st_size} bytes）")
+    print(f"  已写入 {index_path}（AI 索引：{len(index['sources'])} 来源 / {len(index['cases'])} 案例 / {len(index['patterns'])} 规律）")
     return EXIT_OK
 
 

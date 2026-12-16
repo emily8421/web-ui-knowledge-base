@@ -20,4 +20,3 @@ powershell -ExecutionPolicy Bypass -File scripts/collect-env.ps1
 - 技术方案必须判断本机 Demo 是否可运行；若不可运行，必须给出降级 / Mock 策略和公司服务器资源需求。
 - 若项目包含 `backend/`、`frontend/`、`docker/`、数据库、本机模型、外部 API 或其他真实运行依赖，生成 / 修订 `docs/05-tech-spec.md` 或进入首个相关编码 Sprint 前，应补充 `docs/research/YYYY-MM-DD-tech-env-evaluation-<scope>.md` 或记录豁免理由、风险和补做时点。
 - `local-env.md` 可能包含计算机名、用户名、路径等本机信息；提交到公开仓库前需人工确认是否脱敏。
-
