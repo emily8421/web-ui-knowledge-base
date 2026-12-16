@@ -4,7 +4,9 @@
 
 ## 0. 快速判断
 
-新来源到手 → 判断类型：**规范 / 设计系统 / 研究文章 / 产品案例 / 代码仓**。对应证据等级上限：A / B / B / C / C（视觉合集类为 D）。
+新来源到手 → 判断类型：**规范 / 设计系统 / 研究文章 / 产品案例 / 代码仓 / 自有实现（OWN）**。对应证据等级上限：A / B / B / C / C / C（视觉合集类为 D）。
+
+> **自有实现（`SRC-OWN-*`，第一方设计沉淀）不走本五步**——第一方无许可核验需求，直接走 K6 场景（`.claude/skills/design-deposit/SKILL.md` + `templates/design-deposit-template.md`）。本 SOP 的分级纪律（§4）与禁止项对沉淀同样适用。
 
 ## 1. 标准流程（五步）
 
@@ -18,7 +20,7 @@
 
 各步要点：
 
-1. **登记**：`SRC-ID` 用稳定前缀（`SRC-A11Y-*` 可访问性 / `SRC-DS-*` 设计系统 / `SRC-HAI-*` 人机协作 / `SRC-VIS-*` 视觉合集 / `SRC-RES-*` 研究 / `SRC-PROD-*` 产品观察 / `SRC-CODE-*` 代码仓）。字段见 sources.md 表头。
+1. **登记**：`SRC-ID` 用稳定前缀（`SRC-A11Y-*` 可访问性 / `SRC-DS-*` 设计系统 / `SRC-HAI-*` 人机协作 / `SRC-VIS-*` 视觉合集 / `SRC-RES-*` 研究 / `SRC-PROD-*` 产品观察 / `SRC-CODE-*` 代码仓 / `SRC-OWN-*` 自有实现，K6 沉淀，上限 C，单例 D）。字段见 sources.md 表头。
 2. **许可核验**：
    - 仓级 MIT / Apache / CC-BY 等宽松许可 → 可镜像**文本语料**进 `corpora/`（带 `SOURCE.md`：出处 + 许可证 + 镜像日期 + 上游 URL）。
    - 未声明 / 限制性许可 → 只保存链接 + 自有摘要。

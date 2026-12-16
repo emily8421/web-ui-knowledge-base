@@ -38,12 +38,13 @@
 - 在本仓 `knowledge/` 下维护 Source / Principle / Pattern / Case 四类记录与证据分级（A–D）
 - 镜像许可证明确允许的第三方文本语料（如 MIT 仓的 DESIGN.md），须带署名 + 来源 + 许可证标注
 - 维护「收集 SOP」并按 SOP 持续收集新来源
+- 维护零依赖的本地知识查看器：自有脚本从 `knowledge/` 生成单文件静态 HTML（`knowledge/viewer.html`），只读展示收录清单、评审状态、候选队列与来源健康度
 
 禁止：
 - 不收集第三方截图、设计稿、字体、图标、品牌资产（无论许可状态，一律只存链接 + 自有摘要）
 - 不把知识记录写成任何项目的需求、接口或验收事实（本仓只产知识，不产项目决定）
 - 不把 D 级（灵感 / 单案例）素材表述为成熟交互经验或可用性证据
-- 不在本仓实现 Web 应用 / 组件库 / 设计系统代码（知识库是文档仓，`frontend/` 不启用）
+- 不在本仓实现 Web 应用 / 组件库 / 设计系统代码（知识库是文档仓，`frontend/` 不启用；自有静态查看器除外——它是从知识内容生成的一次性数据视图工具，见 §2 例外，不是应用 / 组件库 / 设计系统交付物）
 
 下一阶段预告：
 - Phase2：模式扩充 + 人工评审节奏 + 与母模板 `template-docs/ui-knowledge/` 核心层的晋升通道（candidate → reviewed → 跨 ≥2 项目实证 → 晋升提案回流母模板）
@@ -52,7 +53,9 @@
 
 纯文档仓：Markdown + Git。无前端 / 后端 / 数据库 / AI 模型运行时。脚本仅用模板自带 `scripts/`（check / sync 类），不新增运行时依赖。
 
-例外（v0.1.2 起）：`.claude/skills/*/scripts/` 允许存放本项目自有的**零依赖纯标准库** Python 辅助脚本（本机 Python 3.14 已装，不引入第三方依赖、不新增安装步骤）；该目录为项目自有，不参与模板同步，也不落入模板 `scripts/`。当前实例：`.claude/skills/collect-source/scripts/extract-tokens.py`（K1 收集的静态设计令牌抽取，仅 stdout）。另（v0.1.4 起）：`.ai/preview/`（已 gitignore）存放 collect-source 渲染回放生成的本地验证用临时 HTML 标本页——属一次性验证产物，不入库、不属于交付物，与「本仓不实现 Web 应用」边界不冲突。
+例外（v0.1.2 起）：`.claude/skills/*/scripts/` 允许存放本项目自有的**零依赖纯标准库** Python 辅助脚本（本机 Python 3.14 已装，不引入第三方依赖、不新增安装步骤）；该目录为项目自有，不参与模板同步，也不落入模板 `scripts/`。当前实例：`.claude/skills/collect-source/scripts/extract-tokens.py`（K1 收集的静态设计令牌抽取，仅 stdout）。另（v0.1.4 起）：`.ai/preview/`（已 gitignore）存放 collect-source 渲染回放生成的本地验证用临时 HTML 标本页——属一次性验证产物，不入库、不属于交付物，与「本仓不实现 Web 应用」边界不冲突。另（v0.3.1 起）：`.claude/skills/kb-viewer/scripts/build_viewer.py`（查看器生成脚本，零依赖纯标准库）与 `knowledge/viewer.html`（单文件静态 HTML，内嵌 JSON 数据，无 JS 框架 / CDN / 服务端 / 构建链）——定位为只读状态总览工具与生成产物，不改变 §1 禁令与 §3 裁剪决策。
+
+**族群收集层仓声明**（v0.3.2 起）：本仓（web-ui-knowledge-base，emily8421/web-ui-knowledge-base）即本族群自建的收集层仓库。收录范围：Web UI/UX 设计知识（SRC / PRN / PAT / CASE 四类记录 + A–D 证据分级，含第一方设计沉淀 `SRC-OWN-*`）。消费入口：`knowledge/`（按 scope 读取 sources.md / patterns-*.md / principles.md / cases/，可另用 `knowledge/viewer.html` 总览）。使用纪律：引用记录 ID 与证据等级，D 级只作发散；采纳 / 排除决定写在消费项目自己的参考分析，不回写本仓。
 
 ## 2.1 运行环境与资源约束
 
@@ -73,14 +76,14 @@
 - 图表格式：`mermaid`（默认）/ `plantuml`
 - 若选 mermaid 以外格式，说明原因（如团队工具链、渲染环境）：用默认 mermaid
 
-- 是否涉及可点击 UI：否（知识库为纯文档仓）
+- 是否涉及可点击 UI：否（知识库为纯文档仓；自有只读查看器为工具产物，见 §2 例外，不构成 UI 交付，不触发前端交互设计 / UI 原型策略）
 - 是否需要开发前可视化原型：豁免（无 UI 交付；风险 = 无）
 
 ## 2.4 项目版本管理
 
 默认从 `v0.1.0` 起步，并保持 `VERSION` 与 `CHANGELOG.md` 顶部项目版本一致；`VERSION` / `CHANGELOG.md` / `TEMPLATE-BASE.md` 关系与 `PATCH` / `MINOR` / `MAJOR` 规则见 `ai/doc-standards/project-rules.md` §4 §2.4。可按项目交付节奏覆盖默认规则，但必须在本节写明；是否使用 git tag / GitHub Release：（待确认；默认不强制）。
 
-本项目覆盖口径：知识内容批量导入 / 新来源批次入库记 MINOR；单条记录修正、链接核验更新记 PATCH；知识模型（四类记录 / 字段 / 生命周期）变更记 MAJOR。补充口径（v0.1.2 起）：单个新来源（1 条 SRC + 对应 Case）入库记 PATCH；≥2 个新来源或成批 Case 导入记 MINOR；工具 / 技能新增（不改知识模型）记 PATCH。
+本项目覆盖口径：知识内容批量导入 / 新来源批次入库记 MINOR；单条记录修正、链接核验更新记 PATCH；知识模型（四类记录 / 字段 / 生命周期）变更记 MAJOR。补充口径（v0.1.2 起）：单个新来源（1 条 SRC + 对应 Case）入库记 PATCH；≥2 个新来源或成批 Case 导入记 MINOR；工具 / 技能新增（不改知识模型）记 PATCH。补充口径（v0.3.1 起）：查看器数据重建随知识内容 commit 同入，不单独计版本；查看器工具本身新增 / 改版按「工具 / 技能新增」记 PATCH。
 
 ## 2.5 运行时版本锁定
 
@@ -101,7 +104,7 @@
 
 - 是否有持久化存储：无（知识记录即 Markdown 文件）
 - 是否有对外接口：无（消费方式 = 各项目按 scope 读取本仓文件）
-- 演示形态：不需演示（`frontend/` 不启用）
+- 演示形态：不需演示（`frontend/` 不启用；`knowledge/viewer.html` 为本地只读工具产物，不是演示交付）
 - 前端交互设计：豁免（纯文档知识库，无 UI 交付）
 - UI 原型策略：豁免（同上）
 - 通用详细设计：豁免（无非平凡子系统 / 外部服务 / 状态机；知识治理流程属内容运营，不是子系统设计）
@@ -119,6 +122,7 @@
 - 新增 `knowledge/` 目录：本项目的核心产出区（Source / Principle / Pattern / Case 四类知识记录 + 证据分级）。这是项目自有目录，不参与模板同步。
 - `knowledge/corpora/`：许可证允许镜像的第三方文本语料（如 MIT 仓的 DESIGN.md），每份带 `SOURCE.md`（出处 / 许可证 / 镜像日期）。
 - `knowledge/scenarios.md`：**项目特有场景手册**（K1 收集 / K2 上游同步 / K3 晋升提名等）。母模板 `template-docs/scenario-guides.md` 在同步清单内会被覆盖，项目特有场景一律写本文件，编号用 K 前缀与母模板 A/C/M 空间隔离。
+- `knowledge/viewer.html`：知识库只读总览页，由 kb-viewer 技能脚本从 `knowledge/` 记录生成（生成产物，非知识记录；提交进仓，随知识内容变更重建，见 §2 例外与 §2.4 补充口径）。
 - `template-docs/ui-knowledge/`：随模板同步维护的核心层镜像（小而精）；本项目知识晋升到该层走 `_governance/_proposals/` 提案回流母模板，不在本仓直接改语义（同步会覆盖）。
 - 省略 `docs/06` / `docs/07`（见 §3）；`frontend/` / `backend/` / `tests/` / `docker/` 不创建。
 - 裁剪已执行（v0.1.1）：`frontend/` / `backend/` / `tests/` / `docker/` 四个占位目录与 `docs/06-db-design.md` / `docs/07-api-spec.md` 两份未填写骨架已于 2026-08-16 删除，与 §3 决策对齐；若未来 Phase 变更启用任一形态，按 `ai/doc-standards/project-rules.md` §4 §3 重新创建并回填 §3。

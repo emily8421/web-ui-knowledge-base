@@ -2,6 +2,30 @@
 
 本文件记录派生项目自身版本历史；继承的模板版本见 `TEMPLATE-BASE.md`。
 
+## v0.3.2（2026-12-16）
+
+- 起草模板仓回流提案 `_governance/_proposals/TEMPLATE-UPGRADE-ui-knowledge-collection-layer-downstream.md`：UI 知识两仓分工补「下行引用」方向——派生项目声明了族群收集层仓时，前端参考分析的 scope 读取包含该仓（5 处拟改落点 + §1.1 去重逐条 + Batch 2 可选项）；Release impact 预判 patch（均为既有同步文件内容级修改，清单不动）。经 submit-proposal 流程跨仓开 issue 至母模板收件箱，实施留模板仓维护窗口。
+- `ai/project-rules.md` §2 末尾新增「族群收集层仓声明」（项目事实声明，不等模板合入）：声明本仓即收集层仓，登记收录范围 / 消费入口 / 使用纪律，与提案 §2.5 字段方向一致。
+- 版本判定 PATCH：治理文档入库 + 项目事实声明行，无知识内容变更。
+
+## v0.3.1（2026-12-16）
+
+- 新增知识库只读总览查看器：`kb-viewer` 技能 + `.claude/skills/kb-viewer/scripts/build_viewer.py`（零依赖纯标准库 Python）+ 生成产物 `knowledge/viewer.html`（单文件静态 HTML：内联 CSS + 原生 JS + 内嵌 JSON，file:// 直接打开，无 JS 框架 / CDN / 服务端 / 构建链）。
+- 界面五板块（全只读）：来源清单（9 列全量 + 四维筛选 + 行展开）/ 案例库（排除 / 待复核徽标，批次文件宽容解析）/ 模式与原则 / 候选评审队列（kb-ops「列候选」可视化，最老优先）/ 健康度（计数矩阵、核验逾期 >30 天高亮、最老未评审与最久未核验 Top5、解析告警面板）；顶部统计条 + 全文搜索。
+- 解析容错：表头列名映射对加列鲁棒；围栏跟踪跳过字段模板块；批次 CASE 文件按节标题模糊匹配、缺字段显示「—」；解析失败行进告警面板不 crash。实测：11 SRC / 9 CASE / 2 PAT-VIS / 0 PAT-INT / 0 PRN，告警 2 条均可解释（批次文件头部字段缺失、patterns-interaction 现无条目）。
+- 产物纪律：不含易变时间戳（data_as_of 取「最后核验」最大值），无内容变更的重建不产生伪 diff；逾期 / 最老列表由页面 JS 按打开时刻计算；UTF-8 无 BOM、LF 行尾。
+- 数据再生成挂点：collect-source S5、kb-ops 操作二 / 三、design-deposit D5 收尾各 +1 步「重建查看器」；重建随知识内容 commit 同入不单独计版本，工具改版记 PATCH（project-rules §2.4 补充口径）。
+- `ai/project-rules.md` 边界声明同步修订（§1 允许 / §1 禁止括注 / §2 例外 / §2.2 / §2.4 / §3 / §4）：查看器定位为只读工具与生成产物，不改变「不实现 Web 应用」禁令与文档仓裁剪决策。
+
+## v0.3.0（2026-12-16）
+
+- 新增 K6「设计沉淀收库」场景（`knowledge/scenarios.md` 编号顺延）：把派生项目**已做完**的前端设计按模板沉淀为第一方来源（`SRC-OWN-*`，证据上限 C）+ 实证 Case（恒 D），支持既有模式实证回填——补齐「派生项目消费知识 → 设计实践 → 实证回流」闭环的缺失支线。
+- 新增沉淀模板 `knowledge/templates/design-deposit-template.md`：复用 CASE 骨架 §1–§4 主干，§1 扩为选型比选 / 令牌定值 / 模式实证 / 问题规避四小节；附字段映射表与 K6 红线（意图 ≠ 实证、决定不回写、第一方同样不存设计稿 / 截图 / 品牌资产）。
+- 新增技能 `.claude/skills/design-deposit/SKILL.md`（K6 半自动执行层，零脚本）：D0–D5 阶段门 + 三个人工门（范围确认 / 草稿评审 / 提交确认），全程 candidate 绝不自动升 reviewed；外部来源收集仍走 collect-source（已加路由区分）。
+- 新增 `SRC-OWN-*` 前缀（自有实现）：现有 7 前缀按来源类型分类，第一方自有项目无归属；OWN 语义 = 第一方可直核实证（上限 C，单例 D），核心价值是第 2 个自有项目复用同一配方即构成跨项目实证（C 级模式与 core 晋升要件）。
+- 已有内容轻量对齐：README（分工图加沉淀回流支线 / 模型表补 OWN / 目录加 `templates/` / 使用方式加沉淀入口 / 边界补第一方红线）、SOP-collect（§0 与 §1.1 补 OWN 并标注沉淀不走五步）、sources.md（§2 维护说明补 OWN 语义）、collect-source SKILL（不用列表与 S0 加 design-deposit 路由）。
+- 版本判定 MINOR：`SRC-OWN-*` 扩展了「何种来源可登记 + 证据上限语义」，超出「工具 / 技能新增 = PATCH」口径；未触及 MAJOR 三要素（记录类型 / 字段 / 生命周期均未动，OWN 复用四类记录与既有状态机）。
+
 ## v0.2.6（2026-09-19）
 
 - 第二批人工评审（K4 清单驱动）：`CASE-ima-knowledge-base`、`CASE-antd-v5-tokens`、`CASE-meiqia-cs-workbench`、`CASE-linear-workbench`、`CASE-vercel-dashboard` 五条转 `reviewed（2026-09-19）`。**全库 8 条 Case 至此全部评审完毕**（待复核项如实标注继续挂起，不阻塞评审结论）。

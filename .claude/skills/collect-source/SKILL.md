@@ -27,6 +27,8 @@ description: >-
   - 知识晋升提名（走 K3：`_proposals/` 提案回流母模板）
   - 纯链接核验 / 单条修正（PATCH 小流程，直接改 `sources.md` 对应列，不跑全流水线）
   - 已 reviewed 记录的修改（降级 / 废弃走 `deprecated` 状态留痕，单独确认）
+  - 第一方设计沉淀——派生项目已做完的前端设计收库（走 `design-deposit` 技能 / K6：自有实现来源
+    `SRC-OWN-*`，无许可核验需求，流程形状不同）
 
 ## 3. 必读文件
 
@@ -53,7 +55,8 @@ S0 输入判定 → [G1 范围确认] → S1 许可核验 → [G2 许可结论�
 2. **去重扫描**：读 `sources.md` 全表。同域或同发布方已登记 → 切「补充观察」子流程：
    不加新 SRC 行，在既有 SRC 下新增 Case，可顺带刷新「链接核验 / 最后核验」列。
 3. **类型定性**（对照 SOP §0）：规范(A) / 设计系统(B) / 研究(B) / 产品案例(C) / 代码仓(C) /
-   视觉合集(D) → 定前缀 `SRC-A11Y/DS/HAI/VIS/RES/PROD/CODE-*` 与下一个可用编号。
+   视觉合集(D) → 定前缀 `SRC-A11Y/DS/HAI/VIS/RES/PROD/CODE-*` 与下一个可用编号；
+   输入是第一方设计沉淀 → 不走本技能，转 `design-deposit` 技能（K6，前缀 `SRC-OWN-*`）。
 
 ### G1 范围确认（人工门，必须问）
 
@@ -148,8 +151,10 @@ S0 输入判定 → [G1 范围确认] → S1 许可核验 → [G2 许可结论�
 3. `git add <显式路径>`（**绝不 `-A`**；`docs/env/local-env.md` 与 `docs/inputs/input-review-report.md`
    是有意未跟踪文件，保持不动）
 4. commit；push 单独确认后执行，看 GitHub Project Check 绿
-5. 更新 `.ai/session-handoff.md`（本地文件，不提交）
-6. 对照 K1 完成判据汇报：登记行含核验状态 · Case 含观察 + 排除 · 用户已评审（或明确留 candidate）· CI 绿
+5. 重建查看器：`PYTHONUTF8=1 python .claude/skills/kb-viewer/scripts/build_viewer.py`
+   （知识内容有变即重建；`knowledge/viewer.html` 随本 commit 一并入库，不单独计版本）
+6. 更新 `.ai/session-handoff.md`（本地文件，不提交）
+7. 对照 K1 完成判据汇报：登记行含核验状态 · Case 含观察 + 排除 · 用户已评审（或明确留 candidate）· CI 绿
 
 **草稿模式**：任一时刻用户说「先只出草稿」→ 在 G3 后直接收尾（写 handoff 不写库）。
 
