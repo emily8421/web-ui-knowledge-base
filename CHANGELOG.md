@@ -2,6 +2,12 @@
 
 本文件记录派生项目自身版本历史；继承的模板版本见 `TEMPLATE-BASE.md`。
 
+## v0.3.2（2026-12-16）
+
+- 起草模板仓回流提案 `_governance/_proposals/TEMPLATE-UPGRADE-ui-knowledge-collection-layer-downstream.md`：UI 知识两仓分工补「下行引用」方向——派生项目声明了族群收集层仓时，前端参考分析的 scope 读取包含该仓（5 处拟改落点 + §1.1 去重逐条 + Batch 2 可选项）；Release impact 预判 patch（均为既有同步文件内容级修改，清单不动）。经 submit-proposal 流程跨仓开 issue 至母模板收件箱，实施留模板仓维护窗口。
+- `ai/project-rules.md` §2 末尾新增「族群收集层仓声明」（项目事实声明，不等模板合入）：声明本仓即收集层仓，登记收录范围 / 消费入口 / 使用纪律，与提案 §2.5 字段方向一致。
+- 版本判定 PATCH：治理文档入库 + 项目事实声明行，无知识内容变更。
+
 ## v0.3.1（2026-12-16）
 
 - 新增知识库只读总览查看器：`kb-viewer` 技能 + `.claude/skills/kb-viewer/scripts/build_viewer.py`（零依赖纯标准库 Python）+ 生成产物 `knowledge/viewer.html`（单文件静态 HTML：内联 CSS + 原生 JS + 内嵌 JSON，file:// 直接打开，无 JS 框架 / CDN / 服务端 / 构建链）。

@@ -55,6 +55,8 @@
 
 例外（v0.1.2 起）：`.claude/skills/*/scripts/` 允许存放本项目自有的**零依赖纯标准库** Python 辅助脚本（本机 Python 3.14 已装，不引入第三方依赖、不新增安装步骤）；该目录为项目自有，不参与模板同步，也不落入模板 `scripts/`。当前实例：`.claude/skills/collect-source/scripts/extract-tokens.py`（K1 收集的静态设计令牌抽取，仅 stdout）。另（v0.1.4 起）：`.ai/preview/`（已 gitignore）存放 collect-source 渲染回放生成的本地验证用临时 HTML 标本页——属一次性验证产物，不入库、不属于交付物，与「本仓不实现 Web 应用」边界不冲突。另（v0.3.1 起）：`.claude/skills/kb-viewer/scripts/build_viewer.py`（查看器生成脚本，零依赖纯标准库）与 `knowledge/viewer.html`（单文件静态 HTML，内嵌 JSON 数据，无 JS 框架 / CDN / 服务端 / 构建链）——定位为只读状态总览工具与生成产物，不改变 §1 禁令与 §3 裁剪决策。
 
+**族群收集层仓声明**（v0.3.2 起）：本仓（web-ui-knowledge-base，emily8421/web-ui-knowledge-base）即本族群自建的收集层仓库。收录范围：Web UI/UX 设计知识（SRC / PRN / PAT / CASE 四类记录 + A–D 证据分级，含第一方设计沉淀 `SRC-OWN-*`）。消费入口：`knowledge/`（按 scope 读取 sources.md / patterns-*.md / principles.md / cases/，可另用 `knowledge/viewer.html` 总览）。使用纪律：引用记录 ID 与证据等级，D 级只作发散；采纳 / 排除决定写在消费项目自己的参考分析，不回写本仓。
+
 ## 2.1 运行环境与资源约束
 
 > 字段规范见 `ai/doc-standards/project-rules.md` §4 §2.1（约束架构与技术方案选择；Demo / MVP 优先本机可运行，资源不足须在 `docs/05-tech-spec.md` 写降级策略或服务器预案；`docs/env/local-env.md` 只记录本机事实，不等于技术路线已被环境支撑）。
