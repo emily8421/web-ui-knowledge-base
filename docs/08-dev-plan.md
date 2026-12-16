@@ -45,6 +45,8 @@
 |---|---|---|---|---|---|---|---|
 | Sprint-1 |  | REQ-001 / F-001 | 04/05/06/07 章节 | 1-3 个模块 | TC-001 + 验收记录 | 待开始 / 进行中 / 已完成 / 条件完成 / 阻塞 | 不拆 / `tasks/task-001-xxx.md` |
 | Sprint-KB1 | K1 收集半自动化（collect-source 技能：阶段门流水线 + 零依赖抽取脚本） | Phase1 允许范围（知识收集运营，见 `ai/project-rules.md` §1） | `knowledge/SOP-collect.md`、`knowledge/scenarios.md` K1 | `.claude/skills/collect-source/**`（新增）、`ai/project-rules.md`、`knowledge/scenarios.md`、`CHANGELOG.md`/`VERSION` | 脚本冒烟 4 例（ima / linear / 坏域名 / 坏参数）+ `check-markdown-clean.ps1` + 真实目标首跑 + CI 绿 | 已完成 | 不拆 |
+| Sprint-KB2 | 知识运营三批：K6 设计沉淀通道（v0.3.0）+ kb-viewer 只读查看器（v0.3.1）+ 模板仓回流提案与收集层仓声明（v0.3.2） | Phase1 允许范围 | `knowledge/scenarios.md` K6、评估结论（检索 / 索引为主流对齐项） | `knowledge/**`、`.claude/skills/**`、`ai/project-rules.md`、`_governance/_proposals/**` | `check-markdown-clean.ps1` + `build_viewer.py --check` + CI 绿（PR #13 run 49725079066 / 49752315762） | 已完成（PR #13 `ddfb4d5`） | 不拆 |
+| Sprint-KB3 | AI 机器可读索引 `index.json` + 查看器检索升级（全库搜索 + 场景标签，v0.3.3） | Phase1 允许范围 | 同上评估结论：AI 消费 = 索引 + 按需精读；人的消费 = 按问题找 | `.claude/skills/kb-viewer/**`、`knowledge/viewer.html`、`knowledge/index.json`、`ai/project-rules.md`、`knowledge/README.md` | `build_viewer.py --check` + 浏览器人工验收 + CI 绿 | 已完成（待提交） | 不拆 |
 
 non-trivial 项目（多模块 / 有对外接口 / 有运行依赖）首个业务功能 Sprint 前应安排或显式豁免 Sprint 0 / System Skeleton：模块边界、关键接口连通、至少一条纵切、错误 / 空 / 加载入口（不含完整业务逻辑）；复杂 Web / 全栈项目叠加 `template-docs/web-fullstack-profile.md` 的 App Shell、目录边界、文件膨胀阈值等 Web 特化。不得顺手实现完整业务。豁免须在 `ai/project-rules.md` §3 写明。
 
@@ -110,6 +112,7 @@ non-trivial 项目（多模块 / 有对外接口 / 有运行依赖）首个业�
 | 项 | 前置依赖 | 阻塞风险 | 是否可并行 | 处理方式 | 里程碑 |
 |---|---|---|---|---|---|
 | Sprint-1 |  |  | 是 / 否 |  |  |
+| 静态文档站 + GitHub Pages（backlog，Sprint 未立项） | 无（数据即 Markdown，届时无需迁移） | 不构成当前阻塞 | 是 | **触发条件**：知识条目 >150 或出现对外分享需求时另立 Sprint（生成器候选 MkDocs Material / VitePress；构建走 CI 保持本地零依赖，需先修订 `ai/project-rules.md` 边界声明） | 触发后启动 |
 
 ## 5. 任务拆分规则
 
@@ -133,6 +136,8 @@ non-trivial 项目（多模块 / 有对外接口 / 有运行依赖）首个业�
 |---|---|---|---|---|---|---|
 | YYYY-MM-DD |  | 待开始 / 进行中 / 已完成 / 条件完成 / 阻塞 | 通过 / 未通过 / 未执行 |  |  | 是 / 否 / 不适用 |
 | 2026-08-31 | Sprint-KB1 | 已完成 | 脚本冒烟 4 例通过（ima.qq.com 抽到真令牌 / linear.app 部分覆盖透明提示 / 坏域名 exit 2 / 坏参数 exit 3）；`check-markdown-clean.ps1 knowledge .claude` 通过；CI 绿（提交后回填） | 待提交（v0.1.2） | 用 ant.design 首跑实测（S0 去重 → 补充观察 / 链接核验刷新 → Plan B 预期） | 不适用（纯文档仓，09 无对应 TC） |
+| 2026-12-16 | Sprint-KB2 | 已完成 | `check-markdown-clean.ps1` 全量通过；`build_viewer.py --check` 实测 11 SRC / 9 CASE / 2 PAT-VIS / 0 PRN；CI 双绿（run 49725079066 / 49752315762） | PR #13 `ddfb4d5`（v0.3.0→v0.3.2） | 母模板维护窗口处理 issue #698 实施 + registry 回写 | 不适用（纯文档仓，09 无对应 TC） |
+| 2026-12-16 | Sprint-KB3 | 已完成 | `build_viewer.py --check` 同口径通过；index.json 含全部条目标签与文件指针；浏览器人工验收待用户 | 待提交（v0.3.3） | 用户浏览器验收后提交 | 不适用（纯文档仓，09 无对应 TC） |
 
 ## 7. 待人工确认项
 

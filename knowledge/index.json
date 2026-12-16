@@ -1,0 +1,284 @@
+{
+ "usage": "派生项目 AI 消费入口：先读本索引定位条目，再按 file 字段精读 knowledge/ 对应记录（记录原文即权威源）。使用纪律：引用记录 ID 与证据等级，D 级只作发散；采纳 / 排除决定写在消费项目自己的参考分析，不回写本仓。",
+ "data_as_of": "2026-09-19",
+ "counts": {
+  "sources": 11,
+  "cases": 9,
+  "patterns": 2,
+  "principles": 0,
+  "corpora": 74,
+  "candidates": 12
+ },
+ "sources": [
+  {
+   "id": "SRC-A11Y-001",
+   "prefix": "A11Y",
+   "type_dim": "规范 \\ 可访问性",
+   "title": "WAI-ARIA APG，W3C",
+   "url": "https://www.w3.org/WAI/ARIA/apg/",
+   "evidence_cap": "A",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-A11Y-002",
+   "prefix": "A11Y",
+   "type_dim": "规范 \\ 可访问性",
+   "title": "WCAG 2.2，W3C",
+   "url": "https://www.w3.org/TR/WCAG22/",
+   "evidence_cap": "A",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-DS-001",
+   "prefix": "DS",
+   "type_dim": "设计系统 \\ 交互流程",
+   "title": "GOV.UK Design System，GDS",
+   "url": "https://design-system.service.gov.uk/",
+   "evidence_cap": "B",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-DS-002",
+   "prefix": "DS",
+   "type_dim": "设计系统 \\ 组件表单",
+   "title": "USWDS，GSA",
+   "url": "https://designsystem.digital.gov/",
+   "evidence_cap": "B",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-HAI-001",
+   "prefix": "HAI",
+   "type_dim": "人机协作指南 \\ 信任",
+   "title": "HAX Toolkit，Microsoft",
+   "url": "https://www.microsoft.com/en-us/haxtoolkit/",
+   "evidence_cap": "B",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-VIS-001",
+   "prefix": "VIS",
+   "type_dim": "视觉案例集合 \\ 视觉布局",
+   "title": "awesome-design-md，VoltAgent",
+   "url": "https://github.com/VoltAgent/awesome-design-md",
+   "evidence_cap": "D",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-DS-003",
+   "prefix": "DS",
+   "type_dim": "设计系统 \\ 视觉布局",
+   "title": "Ant Design，蚂蚁集团",
+   "url": "https://ant.design/",
+   "evidence_cap": "B",
+   "status": "candidate",
+   "last_verified_date": "2026-08-31"
+  },
+  {
+   "id": "SRC-DS-004",
+   "prefix": "DS",
+   "type_dim": "设计系统 \\ 组件表单",
+   "title": "Material Design 3，Google",
+   "url": "https://m3.material.io/",
+   "evidence_cap": "B",
+   "status": "candidate",
+   "last_verified_date": "2026-09-19"
+  },
+  {
+   "id": "SRC-PROD-001",
+   "prefix": "PROD",
+   "type_dim": "产品案例 \\ 知识库工作台",
+   "title": "ima（AI 知识管家），腾讯",
+   "url": "https://ima.qq.com",
+   "evidence_cap": "C",
+   "status": "candidate",
+   "last_verified_date": "2026-08-31"
+  },
+  {
+   "id": "SRC-DS-005",
+   "prefix": "DS",
+   "type_dim": "设计系统 \\ 组件表单",
+   "title": "Ant Design Mobile，蚂蚁集团",
+   "url": "https://mobile.ant.design",
+   "evidence_cap": "B",
+   "status": "candidate",
+   "last_verified_date": "2026-09-09"
+  },
+  {
+   "id": "SRC-PROD-002",
+   "prefix": "PROD",
+   "type_dim": "产品案例 \\ 客服工作台",
+   "title": "美洽在线客服，成都美洽网络科技",
+   "url": "https://meiqia.com",
+   "evidence_cap": "C",
+   "status": "candidate",
+   "last_verified_date": "2026-09-09"
+  }
+ ],
+ "cases": [
+  {
+   "id": "CASE-2026-08-16-awesome-design-md-batch1",
+   "title": "Case 批次观察：awesome-design-md 首批 9 例（深色工作台 / 暖纸文档方向）",
+   "source_ids": [
+    "SRC-VIS-001"
+   ],
+   "level": null,
+   "status": null,
+   "dimensions": "",
+   "tags": [
+    "深色主题",
+    "工作台"
+   ],
+   "file": "cases/CASE-2026-08-16-awesome-design-md-batch1.md"
+  },
+  {
+   "id": "CASE-antd-v5-tokens",
+   "title": "Case 观察：Ant Design v5 令牌体系与站点视觉配方",
+   "source_ids": [
+    "SRC-DS-003"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "配色与表面分级 / 字阶与密度 / 圆角边框阴影 / 令牌架构",
+   "tags": [],
+   "file": "cases/CASE-antd-v5-tokens.md"
+  },
+  {
+   "id": "CASE-ima-knowledge-base",
+   "title": "Case 观察：ima 知识库（腾讯 AI 知识管家）",
+   "source_ids": [
+    "SRC-PROD-001"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "信息架构与导航、交互流程、状态反馈、人机协作",
+   "tags": [
+    "知识产品"
+   ],
+   "file": "cases/CASE-ima-knowledge-base.md"
+  },
+  {
+   "id": "CASE-ima-webui-tokens",
+   "title": "Case 观察：ima Web 端视觉令牌（双层令牌 + 单色底盘）",
+   "source_ids": [
+    "SRC-PROD-001"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "配色与表面分级 / 字阶 / 圆角与间距节奏 / 组件尺寸刻度",
+   "tags": [],
+   "file": "cases/CASE-ima-webui-tokens.md"
+  },
+  {
+   "id": "CASE-intercom-cs-workbench",
+   "title": "Case 观察：Intercom 官网视觉语言（克制用色与表面分级）",
+   "source_ids": [
+    "SRC-VIS-001"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "配色纪律 / 表面分级 / 字阶 / 圆角与触控尺寸",
+   "tags": [
+    "营销页"
+   ],
+   "file": "cases/CASE-intercom-cs-workbench.md"
+  },
+  {
+   "id": "CASE-linear-workbench",
+   "title": "Case 观察：Linear 官网视觉语言（表面台阶 + 单强调纪律，深色面）",
+   "source_ids": [
+    "SRC-VIS-001"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "表面分级 / 配色纪律 / 控件规格 / 圆角与触控",
+   "tags": [
+    "深色主题"
+   ],
+   "file": "cases/CASE-linear-workbench.md"
+  },
+  {
+   "id": "CASE-meiqia-cs-workbench",
+   "title": "Case 观察：美洽客服工作台（产品结构与渠道聚合）",
+   "source_ids": [
+    "SRC-PROD-002"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "产品结构 / 人机协同分工 / 渠道聚合口径",
+   "tags": [
+    "工作台"
+   ],
+   "file": "cases/CASE-meiqia-cs-workbench.md"
+  },
+  {
+   "id": "CASE-slack-messaging",
+   "title": "Case 观察：Slack 营销面视觉语言（语料转述版 Slacc）",
+   "source_ids": [
+    "SRC-VIS-001"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "配色纪律 / 按钮体系 / 控件圆角分级 / 阴影分层",
+   "tags": [
+    "营销页"
+   ],
+   "file": "cases/CASE-slack-messaging.md"
+  },
+  {
+   "id": "CASE-vercel-dashboard",
+   "title": "Case 观察：Vercel 官网视觉语言（近白画布黑白二重奏，浅色直角向）",
+   "source_ids": [
+    "SRC-VIS-001"
+   ],
+   "level": "D",
+   "status": "reviewed",
+   "dimensions": "配色体系 / 表面与细线 / 控件规格 / 技术标签排版",
+   "tags": [
+    "浅色主题"
+   ],
+   "file": "cases/CASE-vercel-dashboard.md"
+  }
+ ],
+ "patterns": [
+  {
+   "id": "PAT-VIS-101",
+   "kind": "PAT-VIS",
+   "name": "设计令牌单点化与多主题切换",
+   "problem": "主题只有一套或颜色散落硬编码，无法低成本支持多主题（浅色 / 深色 / 品格方向），每加一套主题都要全局改样式。",
+   "applicable": "纯 CSS / 无组件库或组件库支持主题变量的 Web 应用；主题数量预期 ≥2；LUMEN 类知识工作台（React + Vite + 纯 CSS）已验证形态可行（2026-08-16 试点启动，证据待试点完成后回填）。",
+   "not_applicable": "重度依赖第三方组件库内置主题体系的（应走组件库主题机制）；单主题营销页（无切换需求）。",
+   "level": "C",
+   "status": "candidate",
+   "tags": [
+    "多主题",
+    "深色主题",
+    "浅色主题",
+    "工作台",
+    "表单"
+   ],
+   "file": "patterns-visual.md"
+  },
+  {
+   "id": "PAT-VIS-102",
+   "kind": "PAT-VIS",
+   "name": "中性底盘 + 单强调色",
+   "problem": "界面用色多而杂，层级靠颜色数量堆——信息密集界面显脏，品牌色被稀释，用户无法一眼识别「什么是重点」。",
+   "applicable": "克制型工具 / 工作台 / B 端产品的品牌用色纪律层；营销面与产品面均观察到此纪律。",
+   "not_applicable": "多彩本来就是品牌语言的设计；需要靠颜色区分大量类别的数据可视化密集界面（图表色板另议）。",
+   "level": "C",
+   "status": "reviewed",
+   "tags": [
+    "工作台",
+    "营销页"
+   ],
+   "file": "patterns-visual.md"
+  }
+ ]
+}

@@ -2,6 +2,14 @@
 
 本文件记录派生项目自身版本历史；继承的模板版本见 `TEMPLATE-BASE.md`。
 
+## v0.3.3（2026-12-16）
+
+- 新增 AI 机器可读索引 `knowledge/index.json`（build_viewer.py 同步生成）：全部来源 / 案例 / 规律条目的 ID、标题、证据等级、状态、场景标签与文件指针 + 使用纪律声明——派生项目 AI 先读索引定位、再按 file 精读，替代逐文件扫描（对齐「索引 + 按需精读」的 AI 知识供给惯例）。
+- 查看器检索升级：顶栏新增全库搜索框（跨来源 / 笔记 / 规律三类，结果分组、点击跳转对应板块并预填筛选）；记录新增启发式场景标签（多主题 / 深色主题 / 浅色主题 / 工作台 / 知识产品 / 表单 / 移动端 / 营销页，从标题与适用条件派生，不改记录原文）；总览页新增「按问题找」标签区（点击即全库搜索）。
+- 站点化（静态文档站 + GitHub Pages）记入 backlog：触发条件 = 知识条目 >150 或出现对外分享需求（`docs/08-dev-plan.md` §4 里程碑表）；当前 20+ 条不启动，数据为 Markdown 无需迁移。
+- kb-viewer 技能 / `knowledge/README.md` / `ai/project-rules.md`（§2 例外与收集层仓声明消费入口 / §4 目录特例）同步登记 index.json。
+- 版本判定 PATCH：工具改版（不改知识模型、不改记录原文）。
+
 ## v0.3.2（2026-12-16）
 
 - 起草模板仓回流提案 `_governance/_proposals/TEMPLATE-UPGRADE-ui-knowledge-collection-layer-downstream.md`：UI 知识两仓分工补「下行引用」方向——派生项目声明了族群收集层仓时，前端参考分析的 scope 读取包含该仓（5 处拟改落点 + §1.1 去重逐条 + Batch 2 可选项）；Release impact 预判 patch（均为既有同步文件内容级修改，清单不动）。经 submit-proposal 流程跨仓开 issue 至母模板收件箱，实施留模板仓维护窗口。

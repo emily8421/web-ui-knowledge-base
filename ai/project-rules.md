@@ -53,9 +53,9 @@
 
 纯文档仓：Markdown + Git。无前端 / 后端 / 数据库 / AI 模型运行时。脚本仅用模板自带 `scripts/`（check / sync 类），不新增运行时依赖。
 
-例外（v0.1.2 起）：`.claude/skills/*/scripts/` 允许存放本项目自有的**零依赖纯标准库** Python 辅助脚本（本机 Python 3.14 已装，不引入第三方依赖、不新增安装步骤）；该目录为项目自有，不参与模板同步，也不落入模板 `scripts/`。当前实例：`.claude/skills/collect-source/scripts/extract-tokens.py`（K1 收集的静态设计令牌抽取，仅 stdout）。另（v0.1.4 起）：`.ai/preview/`（已 gitignore）存放 collect-source 渲染回放生成的本地验证用临时 HTML 标本页——属一次性验证产物，不入库、不属于交付物，与「本仓不实现 Web 应用」边界不冲突。另（v0.3.1 起）：`.claude/skills/kb-viewer/scripts/build_viewer.py`（查看器生成脚本，零依赖纯标准库）与 `knowledge/viewer.html`（单文件静态 HTML，内嵌 JSON 数据，无 JS 框架 / CDN / 服务端 / 构建链）——定位为只读状态总览工具与生成产物，不改变 §1 禁令与 §3 裁剪决策。
+例外（v0.1.2 起）：`.claude/skills/*/scripts/` 允许存放本项目自有的**零依赖纯标准库** Python 辅助脚本（本机 Python 3.14 已装，不引入第三方依赖、不新增安装步骤）；该目录为项目自有，不参与模板同步，也不落入模板 `scripts/`。当前实例：`.claude/skills/collect-source/scripts/extract-tokens.py`（K1 收集的静态设计令牌抽取，仅 stdout）。另（v0.1.4 起）：`.ai/preview/`（已 gitignore）存放 collect-source 渲染回放生成的本地验证用临时 HTML 标本页——属一次性验证产物，不入库、不属于交付物，与「本仓不实现 Web 应用」边界不冲突。另（v0.3.1 起）：`.claude/skills/kb-viewer/scripts/build_viewer.py`（查看器生成脚本，零依赖纯标准库），生成产物含 `knowledge/viewer.html`（单文件静态 HTML，内嵌 JSON 数据，无 JS 框架 / CDN / 服务端 / 构建链）与 `knowledge/index.json`（AI 机器可读索引，v0.3.3 起）——定位为只读状态总览工具 / AI 目录卡与生成产物，不改变 §1 禁令与 §3 裁剪决策。
 
-**族群收集层仓声明**（v0.3.2 起）：本仓（web-ui-knowledge-base，emily8421/web-ui-knowledge-base）即本族群自建的收集层仓库。收录范围：Web UI/UX 设计知识（SRC / PRN / PAT / CASE 四类记录 + A–D 证据分级，含第一方设计沉淀 `SRC-OWN-*`）。消费入口：`knowledge/`（按 scope 读取 sources.md / patterns-*.md / principles.md / cases/，可另用 `knowledge/viewer.html` 总览）。使用纪律：引用记录 ID 与证据等级，D 级只作发散；采纳 / 排除决定写在消费项目自己的参考分析，不回写本仓。
+**族群收集层仓声明**（v0.3.2 起）：本仓（web-ui-knowledge-base，emily8421/web-ui-knowledge-base）即本族群自建的收集层仓库。收录范围：Web UI/UX 设计知识（SRC / PRN / PAT / CASE 四类记录 + A–D 证据分级，含第一方设计沉淀 `SRC-OWN-*`）。消费入口：机器可读索引 `knowledge/index.json`（先读索引定位条目，再按 file 字段精读）；明细按 scope 读取 sources.md / patterns-*.md / principles.md / cases/；人读总览 `knowledge/viewer.html`。使用纪律：引用记录 ID 与证据等级，D 级只作发散；采纳 / 排除决定写在消费项目自己的参考分析，不回写本仓。
 
 ## 2.1 运行环境与资源约束
 
@@ -123,6 +123,7 @@
 - `knowledge/corpora/`：许可证允许镜像的第三方文本语料（如 MIT 仓的 DESIGN.md），每份带 `SOURCE.md`（出处 / 许可证 / 镜像日期）。
 - `knowledge/scenarios.md`：**项目特有场景手册**（K1 收集 / K2 上游同步 / K3 晋升提名等）。母模板 `template-docs/scenario-guides.md` 在同步清单内会被覆盖，项目特有场景一律写本文件，编号用 K 前缀与母模板 A/C/M 空间隔离。
 - `knowledge/viewer.html`：知识库只读总览页，由 kb-viewer 技能脚本从 `knowledge/` 记录生成（生成产物，非知识记录；提交进仓，随知识内容变更重建，见 §2 例外与 §2.4 补充口径）。
+- `knowledge/index.json`：AI 机器可读索引（同上生成产物）：全部条目 ID / 标题 / 等级 / 状态 / 场景标签 / 文件指针 + 使用纪律声明；派生项目 AI 的首选消费入口。
 - `template-docs/ui-knowledge/`：随模板同步维护的核心层镜像（小而精）；本项目知识晋升到该层走 `_governance/_proposals/` 提案回流母模板，不在本仓直接改语义（同步会覆盖）。
 - 省略 `docs/06` / `docs/07`（见 §3）；`frontend/` / `backend/` / `tests/` / `docker/` 不创建。
 - 裁剪已执行（v0.1.1）：`frontend/` / `backend/` / `tests/` / `docker/` 四个占位目录与 `docs/06-db-design.md` / `docs/07-api-spec.md` 两份未填写骨架已于 2026-08-16 删除，与 §3 决策对齐；若未来 Phase 变更启用任一形态，按 `ai/doc-standards/project-rules.md` §4 §3 重新创建并回填 §3。
