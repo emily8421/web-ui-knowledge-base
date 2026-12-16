@@ -2,6 +2,15 @@
 
 本文件记录派生项目自身版本历史；继承的模板版本见 `TEMPLATE-BASE.md`。
 
+## v0.3.0（2026-12-16）
+
+- 新增 K6「设计沉淀收库」场景（`knowledge/scenarios.md` 编号顺延）：把派生项目**已做完**的前端设计按模板沉淀为第一方来源（`SRC-OWN-*`，证据上限 C）+ 实证 Case（恒 D），支持既有模式实证回填——补齐「派生项目消费知识 → 设计实践 → 实证回流」闭环的缺失支线。
+- 新增沉淀模板 `knowledge/templates/design-deposit-template.md`：复用 CASE 骨架 §1–§4 主干，§1 扩为选型比选 / 令牌定值 / 模式实证 / 问题规避四小节；附字段映射表与 K6 红线（意图 ≠ 实证、决定不回写、第一方同样不存设计稿 / 截图 / 品牌资产）。
+- 新增技能 `.claude/skills/design-deposit/SKILL.md`（K6 半自动执行层，零脚本）：D0–D5 阶段门 + 三个人工门（范围确认 / 草稿评审 / 提交确认），全程 candidate 绝不自动升 reviewed；外部来源收集仍走 collect-source（已加路由区分）。
+- 新增 `SRC-OWN-*` 前缀（自有实现）：现有 7 前缀按来源类型分类，第一方自有项目无归属；OWN 语义 = 第一方可直核实证（上限 C，单例 D），核心价值是第 2 个自有项目复用同一配方即构成跨项目实证（C 级模式与 core 晋升要件）。
+- 已有内容轻量对齐：README（分工图加沉淀回流支线 / 模型表补 OWN / 目录加 `templates/` / 使用方式加沉淀入口 / 边界补第一方红线）、SOP-collect（§0 与 §1.1 补 OWN 并标注沉淀不走五步）、sources.md（§2 维护说明补 OWN 语义）、collect-source SKILL（不用列表与 S0 加 design-deposit 路由）。
+- 版本判定 MINOR：`SRC-OWN-*` 扩展了「何种来源可登记 + 证据上限语义」，超出「工具 / 技能新增 = PATCH」口径；未触及 MAJOR 三要素（记录类型 / 字段 / 生命周期均未动，OWN 复用四类记录与既有状态机）。
+
 ## v0.2.6（2026-09-19）
 
 - 第二批人工评审（K4 清单驱动）：`CASE-ima-knowledge-base`、`CASE-antd-v5-tokens`、`CASE-meiqia-cs-workbench`、`CASE-linear-workbench`、`CASE-vercel-dashboard` 五条转 `reviewed（2026-09-19）`。**全库 8 条 Case 至此全部评审完毕**（待复核项如实标注继续挂起，不阻塞评审结论）。
