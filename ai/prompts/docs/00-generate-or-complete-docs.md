@@ -58,6 +58,7 @@
    - 00-scenario：按 `ai/doc-standards/00-scenario.md` 和 docs 大纲写文档元信息、背景与问题、角色、场景、边界 / 非目标、来源映射和下游影响；无来源场景不得进入 01
    - 01-user-requirements：按 `ai/doc-standards/01-user-requirements.md` 和 docs 大纲写 U-ID、操作流、用户可观察验收口径（AC-ID）、优先级建议、排除需求和 `SC-ID → U-ID → REQ-ID` 追溯矩阵
    - 02-srs：按 `ai/doc-standards/02-srs.md` 和 docs 大纲写功能需求、非功能需求、约束假设、边界异常、验证入口和 `U-ID → REQ-ID → AC / TC` 追溯矩阵
+   - 性能需求缺省检查：02-srs / 03-prd 中性能 / 容量要求未提及时，按 `template-docs/templates/performance-nfr-baselines.md` 分层基线给出档位建议并请用户确认目标档位；降级 / 临时路径登记时须附量化退场触发条件（数据量阈值或延迟阈值）
 
 2) 阶段建议 → 写入 03-prd §3（标"AI建议·待确认"）
    - 03-prd：按 `ai/doc-standards/03-prd.md` 和 docs 大纲聚合功能、Phase 路线图、优先级取舍、非目标、REQ 覆盖和证据 / 验收引用

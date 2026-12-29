@@ -55,6 +55,8 @@
     "template-docs/templates/ui-brief-intake-template.md",
     "template-docs/templates/frontend-ui-reference-analysis-template.md",
     "template-docs/templates/release-closing-checklist-template.md",
+    "template-docs/templates/performance-nfr-baselines.md",
+    "template-docs/templates/file-size-ratchet-playbook.md",
     "template-docs/templates/cdp-probe-pitfalls.md",
     "template-docs/examples/extract-diagrams.mjs",
     "template-docs/ui-knowledge/README.md",

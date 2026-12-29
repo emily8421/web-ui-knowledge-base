@@ -120,6 +120,12 @@
 
 > `ai/doc-standards/05-tech-spec.md` §2.9 运行时版本锁定字段引用本节规范。
 
+### §2.6 族群收集层仓声明（如适用）
+
+本节承载 UI 知识两仓分工的下行引用声明（两仓分工、回流边界与下行引用纪律见 `template-docs/ui-knowledge/README.md` §9.1），为可选字段：项目族群未自建收集层仓时写「无」，对项目行为零变化。
+
+字段：收集层仓名（owner/repo）、收录范围、消费入口、使用纪律（如引用须带记录 ID 与证据等级、D 级只作发散）。声明后，该项目前端参考分析的 scope 读取范围除 `template-docs/ui-knowledge/` 核心层外含该收集层仓。本节不进 §3「初始化必填检查（生成 docs/03-09 前）」清单（保持可选、向后兼容）。
+
 ### §3 项目形态与文档裁剪
 
 本节用于初始化阶段，决定 `docs/06`、`docs/07` 是否保留，以及 `project/frontend`、`project/backend`、`project/tests`、`project/docker` 哪些目录真正需要。此节应在生成 `docs/03-09` 之前先填好。
