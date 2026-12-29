@@ -1,8 +1,8 @@
 # TEMPLATE-UPGRADE：UI 知识两仓分工补「下行引用」方向（收集层仓进入参考分析 scope）
 
 > 来源：web-ui-knowledge-base（emily8421/web-ui-knowledge-base）派生项目回流
-> 状态：草案（待维护者 triage）
-> 目标版本：待定（预判 PATCH）
+> 状态：已归档——已采纳（模板 v1.86.13 CHANGELOG「Batch 2 并入同版」落地 7 文件，issue #698 CLOSED COMPLETED 2026-12-19）；本项目 v1.88.4 同步（2026-12-29）已带回内容且锚点实查在位
+> 目标版本：v1.86.13（已落地）
 > Release impact：patch
 > Release strategy：单 PR 合入；命令 / 提示词层的执行层追加列为可选 Batch 2，由维护者裁决是否并入同版
 
