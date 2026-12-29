@@ -9,7 +9,7 @@
 
 - **主线治理仍为两层**：母模板（`ai-project-template`）↔ 派生项目。绝大多数项目**直连母模板**，不经过领域模板。
 - **三层是可选增强**：只有当**多类同类项目需要共享一组领域标准件**时，才在母模板与具体项目之间插入一层领域模板。
-- **领域模板层尚在候选 / 演进中**：三层继承机制的设计源头 `_governance/_proposals/TEMPLATE-UPGRADE-domain-template-inheritance.md` 状态为部分落地，其 Batch 2（建仓 + scaffold MVP）、Batch 3 多级同步自动化与 Batch 4 仍**未落地**；Batch 3 的版本保留机制（C-004）已于 v1.47.0 落地（见 §6 / §8）。本文件先固化方法论定位，其余机制产物随后续 Batch 补齐。
+- **领域模板层：机制已实证、自动化待评估**：三层继承机制的设计源头 `_governance/_proposals/TEMPLATE-UPGRADE-domain-template-inheritance.md` 状态为部分落地——Batch 2（建仓 + scaffold MVP）**已落地**（agent-system-template 实仓：2026-07 建仓、2026-09-10 完成 v1.75.0 根级 `domain/` 迁移、`--domain-template` 同步至母仓 v1.86.10，registry 实查；本句 2026-12-28 订正）；Batch 3 多级同步自动化与 Batch 4 仍**未落地**；Batch 3 的版本保留机制（C-004）已于 v1.47.0 落地（见 §6 / §8）。本文件先固化方法论定位，其余机制产物随后续 Batch 补齐。
 - **现有派生项目无需迁移**：本文件不要求任何已存在的两层派生项目改变形态。
 - **非强制**：没有任何项目必须经过领域模板。
 
@@ -43,6 +43,25 @@
 
 ## 2. 何时该用领域模板（判定标准）
 
+### 2.0 领域层生命周期总览（一页图）
+
+领域层全生命周期一条线看全（各阶段入口 / 出口判据见其责任文件）：
+
+```text
+普通派生（直连 L1，积累实例）
+   └─ 同方向预期多项目 → 候选观察登记（本节台账表；例证 = 项目名 + 形态一句话 + 日期）
+        └─ 例证 3-5 例 → 正式 TEMPLATE-UPGRADE 提案，过本节三条件
+             ├─ 不达标 → 维持观察 / 形态 profile 兜底（§5.5 形态与领域判分）
+             └─ 达标 → A20 建 L2（母模板结构 + domain/ + ai/domain-rules.md）
+                  └─ L2 演进（自有 VERSION / CHANGELOG / scaffold / 自检）
+                       ├─ L3 派生（读 L2 的 domain/scenarios.md 剧本；L3 = L2 结构 + 项目产出）
+                       └─ 回流分级（§4 touch-set 判据）
+```
+
+**判分线（形态先行、领域后置）**：web-fullstack-profile 等形态 profile 随 files_all 下发全部项目，够用不建领域模板（§5.5）；只有三条件达标才建仓。Agent 类已建 L2（agent-system-template）；Web / App / 工具类在观察台账（本节表）。
+
+**阶段责任文件指针**：判定与候选观察 = 本节；建仓操作 = `template-docs/scenario-guides.md` A20 + `/run domain-template-lab`；同步与回流 = §4 / §5.5；领域规则基线 = `ai/doc-standards/domain-rules.md`。
+
 只有**同时**满足以下条件，才考虑插入领域模板层；否则直连母模板：
 
 1. **服务多个同类项目**：预期有多个同类系统会复用同一套规范（不是单个项目）。
@@ -57,7 +76,14 @@ Web App scaffold 也不自动等于领域模板。复杂 Web / 全栈交互项�
 
 **候选观察（三条件前的例证积累档位）**：未达上述三条件的领域方向，可先经提案收件箱登记「候选观察」，随真实项目积累例证；例证须「项目名 + 形态一句话 + 登记日期」齐备方计入计数（仅代号占位不计入）。积累 3-5 例后，另起正式 TEMPLATE-UPGRADE 提案按三条件评估。观察登记不构成任何评估结论，不建仓库、不改两层主线与同步语义。
 
-当前观察中的候选：**Web 类系统领域模板**（2026-09-09 登记，来源提案 issue #451；首个成形例证 zhiyan-digital-cs-platform——数字客服平台，管理后台 + 客户 H5 双端；flowkit / lumen 为代号位，形态细节待补）。
+**候选观察台账**（计数规则同上段；2026-12-28 起表格化登记）：
+
+| 领域方向 | 状态 | 登记日期 | 例证清单（项目名 + 形态一句话 + 日期） | 计数 |
+|---|---|---|---|---|
+| Agent 类 | 已建 L2（agent-system-template） | —（先于候选观察机制） | agent 类系统；L3 实例 my-agent（v0.3.0 派生，同步试点随下次真实需求——2026-12-28 拍板） | — |
+| Web 类系统 | 观察中 | 2026-09-09（来源提案 issue #451） | zhiyan-digital-cs-platform（数字客服平台：管理后台 + 客户 H5 双端，2026-09-09）；flowkit / lumen 为代号位，形态细节待补 | 1 实证 + 2 代号位 |
+| App 类（移动端） | 观察中 | 2026-12-28（维护者拍板登记，无承诺语义） | （暂无例证） | 0 |
+| 工具类（CLI） | 观察中 | 2026-12-28（维护者拍板登记，无承诺语义） | （暂无例证） | 0 |
 
 ## 3. 三层职责边界
 
@@ -80,6 +106,8 @@ Web App scaffold 也不自动等于领域模板。复杂 Web / 全栈交互项�
 
 回流因此是**两级**：领域派生项目的可通用经验 → 先回流领域模板（领域部分）；领域模板沉淀的、可跨领域的通用经验 → 再回流母模板。回流仍走 `ai/commands/submit-proposal.md` / `submit-feedback.md`（跨仓库开 issue，免 fork）。
 
+**回流分级判据（touch-set，2026-12-28）**：以同步清单为客观分界——改动涉及 `template-sync.json` 任一清单（files_all / files_domain / files_ordinary）内文件 → 属母模板通用层，L2 提炼去项目化后经提案通道上浮 L1（头部标来源标识）；仅涉 `domain/*`、`ai/domain-rules.md`、`domain-template-sync.json` 等 L2 自有件 → L2 自治吸收，不上浮。判断依据 = 机器事实源（同步清单）；提案须注明触碰文件清单供 triage 复核。
+
 ### 4.1 领域派生项目场景剧本
 
 每个领域模板必须维护自己的 **L2→L3 场景剧本入口（L2-to-L3 playbook）**，例如：
@@ -101,6 +129,13 @@ domain/scenarios.md
 7. 领域模板发布后的下游同步：L2 版本发布、领域 L3 同步、运行记录和验证摘要。
 
 > **当前脚本能力边界（重要）**：`scripts/sync-template.sh` 与 `scripts/check-derived-sync.sh` 按「模板侧 ↔ 派生侧」**两端**校验。自 v1.47.0 起，领域模板作为母模板下游 sync 时可用 `sync-template.* --domain-template`（或仓库存在领域版 `TEMPLATE-BASE.md` 时自动启用）保留领域模板自身 `VERSION`/`CHANGELOG`，并维护领域版 `TEMPLATE-BASE.md`（见 §6）；自 v1.58.0 起，同步脚本会把母模板 `CHANGELOG.md` / `CHANGELOG-PLAIN.md` 映射到派生侧 `upstream/CHANGELOG.md` / `upstream/CHANGELOG-PLAIN.md`，作为只读继承参考。**多级同步自动化（领域模板作为领域派生项目上游的中间同步节点链路）仍属 inheritance 提案 Batch 3，尚未落地**；在它落地前，领域模板的上下游同步沿用两端流程，不引入多级自动化。
+
+**L2→L3 下行同步（过渡期标准流程，2026-12-28 成文）**：多级自动化落地前，领域派生项目从 L2 接收领域 overlay 按此两端流程执行——
+
+- 前置：L2 仓 `domain-template-sync.json` 为唯一下发清单（机器事实源）；L3 持有领域派生 lineage 的 `TEMPLATE-BASE.md`。
+- 流程：L3 侧建同步分支 → 按清单覆盖同步（`domain/` 为 L2→L3 覆盖同步区，L3 不得直改）→ 校验（`check-derived-sync` 领域分支如适配）→ PR 评审合并 → 运行记录留痕。
+- 边界：L1 不直接触碰 L3、L3 不直连 L1（跨层回流按 §4 touch-set 分级）；本流程不预建自动化脚本，自动化评估仍归 inheritance 提案 Batch 3。
+- 首轮实战：my-agent 试点（2026-12-28 拍板：随下次真实需求执行；试点后按实况把本条升级为经验证 SOP）。
 
 ## 5. 三层布局模式（v1.75.0 定型）
 
@@ -195,7 +230,7 @@ AI 可执行实验入口为 `/run domain-template-lab`（见 `ai/commands/domain
 |---|---|---|
 | Batch 0 | Web 类领域模板候选观察登记（例证积累中，见 §2 候选观察） | 已登记（2026-09-09，提案 issue #451）；不建仓库、不改三层主线与同步语义 |
 | Batch 1 | 三层继承机制设计 + **方法论文档化（本文件）** | ✅ 本文件落地；机制产物待后续 |
-| Batch 2 | 创建独立 `agent-system-template` 仓库 + 领域 scaffold MVP + `TEMPLATE-BASE.md` | 待办 |
+| Batch 2 | 创建独立 `agent-system-template` 仓库 + 领域 scaffold MVP + `TEMPLATE-BASE.md` | ✅ 已落地（agent-system-template 实证：2026-07 建仓 / 2026-09-10 v1.75.0 布局迁移 / `--domain-template` 同步至 v1.86.10；2026-12-28 状态订正） |
 | Batch 3 | 领域模板自检、同步链路、多级同步自动化评估 | 部分落地：版本保留机制（C-004）已于 v1.47.0 落地——`sync-template.* --domain-template` 保留领域模板 `VERSION`/`CHANGELOG` 并维护领域版 `TEMPLATE-BASE.md`，`check-derived-sync.*` 识别领域角色；母模板已提供 `domain-template-lab` AI 实验入口；多级同步自动化与具体领域资产仍待独立仓库试验 |
 | Batch 4 | `new-project --profile <domain>` / 领域模板发布回流 SOP | 待办（需至少一个真实项目试用后再评估） |
 

@@ -9,6 +9,120 @@
 
 模板版本采用三段式 `vMAJOR.MINOR.PATCH`，以根目录 `VERSION` 为单一审计入口。版本是发布边界，不是提案数量边界；提案收件箱增长不触发版本递增，只有合并到同步范围内并改变模板行为或下游同步判断的 PR 才判断 `PATCH / MINOR / MAJOR`。`ai/global-rules.md` 顶部仅记录全局规则自身版本。
 
+## v1.88.4（2026-12-28）
+
+PATCH 领域层生命周期骨架连接件（模板维护者提案 `TEMPLATE-UPGRADE-domain-lifecycle-skeleton.md`，2026-12-28 拍板 P1-P4 全按 AI 建议后实施；三层布局与多领域语义不重开 domain-layout 提案 C-001~C-005 任何裁决，纯文档连接件 + 状态订正）：
+
+- **`template-docs/profiles/domain-templates.md` 五处**：§2.0 新增「领域层生命周期总览（一页图）」——普通派生 → 候选观察 → 三条件评估 → A20 建 L2 → L2 演进 / L3 派生 → 回流分级的状态机 + 形态先行 / 领域后置判分线 + 阶段责任文件指针；§2 候选观察由散文段改台账表（Web 类迁入；App 类 / 工具类空行登记——P4 拍板，登记即观察档位全语义，无承诺）；§4 新增回流分级判据（touch-set：涉 `template-sync.json` 清单内文件 → 上浮 L1，仅 `domain/*` 与 L2 自有件 → L2 自治；判据锚定机器事实源）；§4.1 新增 L2→L3 下行同步过渡期标准流程成文（前置 / 流程 / 边界 / my-agent 首轮试点随下次真实需求——P3 拍板）；§0 与 §8 Batch 2 状态订正（agent-system-template 实证：2026-07 建仓 / 2026-09-10 v1.75.0 布局迁移 / `--domain-template` 同步至 v1.86.10，registry 实查——文档状态与现实对齐）。
+- **`template-docs/maintainer/domain-derived-scenarios-template.md` §6 +1 节**：L3→L2 回流分级判据（touch-set 同源，与 §4 互为指针不双写细则）。
+- **`ai/index.md` §3 任务路由表 +1 行领域条件路由**（advisory：仓库存在 ai/domain-rules.md 或根级 domain/ 时附加读取领域规则 / 剧本；普通直连仓不触发；P2 拍板）。断言口径注记：路由行内 L2 专属件（ai/domain-rules.md / domain/scenarios.md——仅存在于领域仓，母模板不下发）以描述性文字书写、不入反引号指针形态，与「AI 规则索引」自检断言（index.md 反引号引用的 `ai/` 文件必须在本仓存在）的条件性语义对齐；行内反引号指针仅保留母模板在仓文件（`ai/project-rules.md` / `template-docs/profiles/domain-templates.md`）。
+- **提案入库**：`_governance/_proposals/TEMPLATE-UPGRADE-domain-lifecycle-skeleton.md`（实施批随批入库；归档按惯例随合并后归档批 `git mv` + 索引登记）。
+- **三件套**：v1.88.4。
+
+边界：纯文档连接件，无脚本、无 CI 门、无 check-template 断言变更、不改同步清单与 files_domain 组结构、不新增目录；registry 不加 Domain 列（第 2 个 L2 建仓时随批评估——YAGNI）；my-agent L2→L3 试点不在本批（P3）；inheritance 提案文件本身不动（其 Batch 3 / Batch 4 口径维持）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检（index.md 路由表变更随一致性断言核对）+ CI template-check；patch 判据：advisory 文字增补与状态订正，无新能力层级 / 下游采用面 / 迁移（`files_domain` 组与 `domain/` 保留名均已存在；PATCH 豁免 L3 e2e）。
+
+## v1.88.3（2026-12-28）
+
+PATCH 双回流提案合批（LUMEN-DEMO 回流 issue #725「TEMPLATE-UPGRADE：评审分层 §5.2 Tier 1 触发条件增补「用户点名 / 小批主动申请」通道（第六实例小批实证）」+ issue #726「TEMPLATE-UPGRADE：评审分层 §5.2 Tier 0 验证映射增补断言可证伪性锚点（假绿断言近族两例实证）」；C1 2026-12-28 triage 核实——Tier 1 触发句与 Tier 0 ③ 锚点逐字实查在场，Tier 1 无点名通道而 Tier 2 显式含「用户点名」的不对称属实，dedup「点名 / 验证映射 / 可证伪」in:title 全量检索零重叠，#713/#719/#722 均 CLOSED COMPLETED；两案同文件同追加锚点合批单 PR（v1.86.7 双提案一版先例）；校正 1 处：#726 引「#713 评审输入清单增强第四条」现行文本序为第 3 项，实质内容逐字在场，随批注记）：
+
+- **`ai/implementation-lifecycle-rules.md` §5.2 三处句子级增量**（其余原文不动）：① Tier 1 触发句尾增补「三条件为建议基线而非资格门槛：用户点名或小批作者主动申请为合法启用通道」一句（第六实例实证随句留痕：5 文件纯前端小批三条件全不满足，点名启用 findings 10 全采纳、误报率 0%、成本 6.2 万 token 为机制实例最低——消除小批对象逐次口头解释摩擦；advisory 力度不变，不升义务、不加断言）；② Tier 0 五项清单 ③ 验证映射括号内增补断言可证伪性锚点要求（若实现破坏该行为断言必须失败，锚点 = 仅行为正确时才满足的可观察特征；防恒真 / 空芯断言假绿——五项清单中唯一可被空心工件直接打勾的项）；③ 来源注记段追加第六实例（小批点名通道经济学为正）与 Tier 0 可证伪性近族两例来源句 + 校正注记。
+- **镜像入库与订正**：`_governance/_proposals/_remote-issues/issue-725.md` / `issue-726.md` 新建入库（2026-12-28 C1 triage 镜像，EOF 清尾）；`issue-704.md` / `issue-705.md` stale State 刷新订正——远端 2026-12-21 已 CLOSED 而镜像停留 OPEN，吸收锚点补注（#704→v1.87.2 PR #709 / #705→v1.87.1 PR #706，CHANGELOG 复核属实）。
+- 边界：advisory 文字增补，无脚本、无 CI、无 check-template 断言变更；#713 底座（Tier 0 五项清单结构 / Tier 1 四契约 / 处置流）、#719 对象面导航段与 #722 档位基线均不动；免 MECH / TOOL 登记（无新机制无新脚本）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件句子级增补，无新能力层级 / 下游采用面 / 迁移（#722 v1.88.2 / #719 v1.88.1 PATCH 先例；PATCH 豁免 L3 e2e）。
+
+## v1.88.2（2026-12-26）
+
+PATCH 单回流提案（LUMEN-DEMO 回流 issue #722「TEMPLATE-UPGRADE：评审分层 §5.2 增补编码批实现方案档位基线 + 升双轮条件（第五实例实证）」；C1 2026-12-26 triage 核实——§5.2 两处插入锚点句逐字实查在场，引用的 #719 落地后实证评论 gh 实查存在，#713/#719 均 CLOSED COMPLETED，与 #719 为增量修订非重复；单批单 PR 落地）：
+
+- **`ai/implementation-lifecycle-rules.md` §5.2 两处句子级增量**：① 导航段「档位由风险而非对象类型决定（……）」句后增补编码批实现方案 / 任务卡的缺省档位基线——默认 Tier 0 独立成轮；复述协议 / 契约面细节、引入设计外新技术决策或跨端 / 跨仓影响时升双轮（消除该高频对象逐次裁量漂移；判定原则不动）；② 来源注记段追加第五实例实证注记——Tier 0 findings 8 全采纳（最重 P1 = 流式变体落点与文件行数棘轮基线冲突）、Tier 1 findings 12 / 作者 11 采纳 1 否决、误报率 1/12≈8% 机制实例首次非零且唯一误报与第四实例「作者实查主张漂移」呈对称风险、卡面 15+ 处锚点零漂移、两轮盲区互补第 2 例。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-722.md`（2026-12-26 C1 triage 镜像，EOF 清尾后入库）。
+- 边界：advisory 文字增补，无脚本、无 CI、无 check-template 断言变更；#713 底座（Tier 0 五项清单 / Tier 1 通道机制 / 处置流）与 review-guide 导航索引均不动；免 MECH / TOOL 登记（无新机制无新脚本）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件句子级增补，无新能力层级 / 下游采用面 / 迁移（#713 v1.87.3 / #719 v1.88.1 PATCH 先例；PATCH 豁免 L3 e2e）。
+
+## v1.88.1（2026-12-26）
+
+PATCH 单回流提案（LUMEN-DEMO 回流 issue #719「TEMPLATE-UPGRADE：评审分层 §5.2 Tier 0 增补「独立成轮」形态 + 评审对象口径扩展到设计文档」；C1 2026-12-26 triage 核实——两缺口现行文本实查属实（§5.2 首句仅锚定方案呈报 / Tier 0 无独立成轮），引用的 #713 落地后实证评论 gh 实查存在，与 #713 为增量修订非重复；用户拍板扩 #719 一次落地：评审适用对象导航段（对象决定是否评、风险决定升档）一并纳入，同节同主题单 PR）：
+
+- **`ai/implementation-lifecycle-rules.md` §5.2 三处内容级增量**：① 首句评审对象扩展——「方案呈报」→「方案呈报与设计文档定稿评审（`docs/design/*` 拍板前）」；② Tier 0 bullet 尾部增补「独立成轮」自评审变体（生成完成后、呈报用户前对抗式全文重读；与生成时自检盲区不重叠——前者抓节内自相矛盾与拼装拆台，后者与生成共享注意力姿态、同型矛盾易双漏；结构性上限不变，仍属同上下文遗漏过滤器）；③ 节尾新增「适用对象与已有评审通道的分工」导航段——纳入标准（定稿即成下游执行依据的方案与设计类文本产物：编码方案含批次 / 迁移 / 回滚、Sprint / 批次计划呈报、设计文档拍板前、非平凡文档批生成产物）+ 档位由风险而非对象类型决定 + 已有专门通道不重复叠加（输入材料评审 / 执行验证层与合规审查 / 提案 triage 与 PR/CI）+ review-guide 指针。
+- **`ai/review-guide.md` §2 标准索引 +1 行 + §5 关系 +1 条**：评审总纲补「方案 / 设计定稿前评审分层」行（指向 §5.2）+ 评审分层与触发矩阵互补关系说明（时点命令索引 vs 定稿前档位纪律）。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-719.md`（2026-12-26 C1 triage 镜像，EOF 清尾后入库）。
+- 边界：advisory 文字增补，无脚本、无 CI、无 check-template 断言变更（check-template 对 §5.2 关键词零绑定实查）；与 review-guide 分工互补（阶段时点命令索引 vs 呈报 / 定稿前档位纪律）；免 MECH / TOOL 登记（无新机制无新脚本）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件内容级增补，无新能力层级 / 下游采用面 / 迁移（#713 v1.87.3 整机制 PATCH 先例；PATCH 豁免 L3 e2e）。
+
+## v1.88.0（2026-12-26）
+
+MINOR 单回流提案（LUMEN-DEMO 回流 issue #712「TEMPLATE-UPGRADE：web-fullstack-profile §5.3 补「文件膨胀阈值棘轮」参考实现（声明单源 + 基线 reason 机制）」；C1 2026-12-26 triage 核实——目标缺口现行版本未吸收、与 v1.84.0 三层体系（回流 issue #374）为谱系承接非重复（彼批「阈值棘轮」措辞收窄为「阈值信号」，机器约束未落地）、v1.84.0 release-closing 按需件表已预留「棘轮基线」行；用户拍板「按建议办」：playbook 纳入（minor 判据 = 新增同步清单文件 = 新下游采用面，#701 v1.87.0 同判据）、落点微调 §5.3 之后新 §5.4）：
+
+- **`template-docs/profiles/web-fullstack-profile.md` §5 +1 小节（§5.4 棘轮参考实现（可选接入））**：L3 阈值信号之上的机器约束四要点——阈值声明单源（规则表一份机器可读声明文件，检查脚本与文档表都从它派生）/ 超限基线 + reason 必填（基线条目理由字段非空校验，缺理由 = 失败）/ 登记标准（拆分优先对照 §5.1 职责表、理由 + 批次锚点、cap 只升不降、降至阈值内摘除随批登记）/ 形态与力度（脚本按栈自实现、本节 advisory 不强制接入、不引入 check-template 断言、接入与否在 `docs/05-tech-spec.md` 声明）；节尾注记 #374 谱系承接关系。
+- **新增 `template-docs/templates/file-size-ratchet-playbook.md`**：§5.4 配套实操手册——机制概览（两类违规 + 棘轮语义 + 声明单源）/ 脚本结构要点五条（自身路径定位仓库根、换行符计数口径显式声明、覆盖面摘要输出、reason 校验失败文案给处置入口、新增违规与基线违规分开报）/ 登记标准全文（拆分优先、四要素、cap 只升不降、摘除随批登记）/ 常见坑三条 / 接入声明与版本收口联动。
+- **`template-docs/templates/release-closing-checklist-template.md` §2 按需件行交叉指认**：「体量基线变化 → file-size 类棘轮基线登记」行补 §5.4 与 playbook 指针（v1.84.0 预留行补机制落点闭环）。
+- **`template-sync.json` `files_all` +1**：`template-docs/templates/file-size-ratchet-playbook.md`。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-712.md`（2026-12-26 C1 triage 镜像，EOF 清尾后入库）。
+- 边界：advisory 参考实现说明，无跨语言通用脚本、无 CI 门、无 check-template 断言变更（与 `rd-data-chain.md` §4 避免过度治理口径一致）；采用项目获得防膨胀机制图纸，未采用项目零影响（可选接入 + 项目声明，不要求迁移）；与 §5.1 职责表 / §5.3 阈值信号分工互补（拆分处置入口 / 事后信号 / 机器约束，三层各守一段）；免 MECH / TOOL 登记（无新模板机制无新模板仓脚本，接入侧脚本由派生项目自实现）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + **L3 e2e**（MINOR 新增同步清单文件：`bash scripts/e2e-sync-check.sh` R1-R3 自动化 + sync-all-derived 烟测，R4-R6 机制文件零改动核对，报告落盘 `.ai/e2e-reports/2026-12-26-v1.88.0.md`）+ CI template-check；minor 判据：新增同步范围结构文件（playbook 进 `files_all`）= 新下游采用面。
+
+## v1.87.3（2026-12-26）
+
+PATCH 单回流提案（LUMEN-DEMO 回流 issue #713「TEMPLATE-UPGRADE：implementation-lifecycle §5 补「实现方案评审分层」（自评审节默认 + 条件式独立上下文评审档）」；C1 2026-12-26 triage 引用核实属实——`implementation-lifecycle-rules.md` 全文无评审分层 / Tier 命中，§5 首段为方案呈报要求、§5.1 六问管设计面、§4.1 管执行后留痕，互补不重叠；用户拍板「按建议办」：两回流案拆 PR 分开、#713 先行、落点微调 §5.1 之后新 §5.2 保持编号连续）：
+
+- **`ai/implementation-lifecycle-rules.md` §5 +1 小节（§5.2 实现方案评审分层）**：Tier 0 自评审节默认（五项固定清单：范围合规 / 事实实查完备 / 验证映射 / 兼容面与后门 / 回滚预案；轻量任务可裁剪留痕，与 §4.1 同口径）；Tier 1 独立上下文评审条件档（≥10 文件 / 核心层契约 / 不可逆操作触发；给材料不给思路、对抗式指令、findings 确认 / 存疑两档、评审通道无写权限、作者逐条回应 + 人工拍板处置流；评审输入清单增强四条：模块级可调用对象含懒导入与异常吞没路径、测试 mock.patch 字符串目标、对账断言写明源码级 / 运行时口径、回滚与原子提交边界成文）；Tier 2 跨模型评审最高档（通道选型变体、自包含评审包复用 §4.1 形态、触发收窄）；已知边界随节声明（自评审 ≈ 作者自知边界 / 独立评审消解上下文层不消解模型层相关性 / 正确性最终兜底是执行验证层）。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-713.md`（2026-12-26 C1 triage 镜像，EOF 清尾后入库；#712 棘轮参考实现走另一 PR）。
+- 边界：单文件 +1 advisory 小节内容级增补，无脚本、无 CI、无 check-template 断言变更；与 §5.1 六问互补不重复（六问查设计文档能否支撑开工、编码前；本节查执行方案有无遗漏与越界、呈报时）；与 §4.1 分工互补（执行后入库留痕 vs 呈报时过滤）；与 rules-core Checkpoint Mode 各守一段（执行中防跑飞）；免 MECH / TOOL 登记（无新机制无新脚本）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件内容级增补，无新能力层级 / 下游采用面 / 迁移（PATCH 豁免 e2e 回归）。
+
+## v1.87.2（2026-12-21）
+
+PATCH 单回流提案（LUMEN-DEMO 回流 issue #704「TEMPLATE-UPGRADE：web-fullstack-profile 补「受控弹层可访问性核对」advisory（aria-modal 与焦点归还的受控用法实证）」；C1 2026-12-21 triage 引用核实属实——`web-fullstack-profile.md` 全文无 aria-modal / 受控弹层 / 焦点归还内容，§10「承载方式默认判据」bullet 在案为插入锚点；用户拍板「两回流案拆 2 PR 分开发」，随 #706（v1.87.1）合并后串行落地）：
+
+- **`template-docs/profiles/web-fullstack-profile.md` §10 +1 advisory bullet**（「承载方式默认判据」bullet 之后）：受控弹层可访问性核对——headless 库的焦点归还 / `aria-modal` / 外点与 Esc 关闭三类行为在受控用法（自管 open 状态、不用库 Trigger、portal 组合）下可能失效或与库声明不符，采用受控弹层时逐项实证（打开焦点落弹层内 / 关闭焦点归还触发元 / `aria-modal` 在场）并配浏览器探针断言钉住（假信号判读互链 `cdp-probe-pitfalls.md`）；「由库内置」类迁移注记写入注释 / 文档前先实证（一次 dist grep 或对照官方文档）；StrictMode 双调使焦点行为 dev / prod 不一致，实证以 prod 构建为准。
+- 边界：单文件单 bullet 内容级增补，无脚本、无 CI、无自检断言变更；与 §10 既有「承载方式默认判据」互补不重复（判据管选型「看不见的行为买现成」，本条管选型后的行为实证核对）；与 `cdp-probe-pitfalls.md` 对象不同（探针运行后假信号判读 vs 应用代码 a11y 缺陷预防，互链不重叠）；免 MECH/TOOL 登记（无新机制无新脚本）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件内容级增补，无新能力层级 / 下游采用面 / 迁移（PATCH 豁免 e2e 回归）。
+
+## v1.87.1（2026-12-21）
+
+PATCH 单回流提案（LUMEN-DEMO 回流 issue #705「TEMPLATE-UPGRADE：ai-cli-setup 症状速查表补「会话内常驻 dev 栈的分离启动纪律」（后台化 × 会话生命周期 × env 不透传）」；C1 2026-12-21 triage 引用核实属实——`ai-cli-setup.md` 全文无 EPIPE / 分离启动 / env 继承 / 受控后台内容，§6「常见症状速查」表在案且三列结构与拟改行吻合；用户拍板「两回流案拆 2 PR 分开发，本 PR 为其一」）：
+
+- **`template-docs/ai-cli-setup.md` §6「常见症状速查」表 +2 行**：「后台 / 分离启动的 dev 服务『随机死』（构建进程 EPIPE、后端失联）」（可核验证据：服务进程属会话作业对象子进程，PPID 链指向会话 / 作业，死亡时点与会话事件相关；安全处置：非沙箱受控后台直跑重启并复验，验证期常驻服务不做分离启动）与「启动器注入的环境变量在后台链上不生效」（可核验证据：进程内 env 实查与注入清单逐键比对；安全处置：受控后台直跑 env 随进程继承，或逐键核对继承链后再分离）。
+- **表尾纪律段 +1**：会话内起常驻 dev 栈（dev server / 后端 API）默认受控后台直跑；分离 / 后台化启动前先核对「env 继承」与「会话生命周期」两个维度；清理按命令行定位进程树，不按状态文件推断。
+- **镜像入库**：`_governance/_proposals/_remote-issues/issue-704.md` / `issue-705.md`（2026-12-21 C1 triage 镜像，EOF 清尾后入库；#704 实施走另一 PR）。
+- 边界：单文件内容级增补（速查表 +2 行 + 表尾纪律段），无脚本、无 CI、无自检断言变更；与同表既有沙箱行、`ai/rules-core.md` §4 沙箱分流互补不重复（失败域不同：既有内容管「验证 / 写 `.git` / 联网该不该在沙箱跑」，本批管「常驻 dev 栈的启动方式与生命周期」）；免 MECH/TOOL 登记（无新机制无新脚本）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件内容级增补，无新能力层级 / 下游采用面 / 迁移（PATCH 豁免 e2e 回归）。
+
+## v1.87.0（2026-12-19）
+
+MINOR 单回流提案（LUMEN-DEMO 回流 issue #699「性能 NFR 分层基线与三钩子（降级退场条件量化 / 数据规模假设声明 / 部署延迟实测）」；C1 2026-12-19 triage 引用核实属实——判据矩阵 D5 与红线 5 引用精确吻合、§7.1 表确无批量导入行；用户拍板「MINOR 单版聚合：基线文件 + 三钩子一体落地」——新增同步清单文件构成新的下游采用面，同 PR 落地防「文件先落、钩子悬空」中间态）：
+
+- **新增 `template-docs/templates/performance-nfr-baselines.md`**（进 `template-sync.json` files_all）：按项目档位递进的性能需求基线建议——Demo（L0）不设量化 SLO，但降级 / 临时路径必须登记量化「退场触发条件」（细化判据红线 5 为可判定阈值）+ 验收留档一次主链路延迟基线数字；MVP（L1）核心交互 P95 目标（服务端 < 1s / 端到端 < 2s，项目可调）+ 数据规模假设声明 + 该规模验收实测 + 批量导入验收加延迟复测；产品（L3）与判据矩阵 D5 一致不新增。不另立验证门、不引入机器检查。
+- **钩子 1（需求评审 / 生成，执行层）**：`ai/prompts/docs/01-review-inputs.md` §3 愿景缺口矩阵加「性能 / 容量基线档位」维度；`ai/prompts/docs/00-generate-or-complete-docs.md` 需求层加「性能需求缺省检查」（未提及按分层基线给档位建议请用户确认目标档位；降级 / 临时路径登记附量化退场条件）。
+- **钩子 2（批量导入验收）**：`ai/implementation-lifecycle-rules.md` §7.1 回写职责表新增「批量导入 / 数据迁移类任务」行——验收单加「导入后核心查询延迟复测」（与「生产构建输入变更」行同型，来源注记同款）。
+- **钩子 3（收口速查）**：`template-docs/templates/release-closing-checklist-template.md` §2 按需件表新增同名行（§7.1 为权威源，速查卡只消定位成本）。
+- 边界：判据矩阵 L0-L3 各档判据与验证门数量不变（明确「不另立验证门」）；基线为「引用与留档」性质，力度 = 建议 + 默认，不引入 check-template 断言或 CI 门禁；存量派生项目同步后仅在评审 / 生成 / 导入 / 部署四个既有动作上各多一行核对，无强制迁移。triage 校正随本 PR 落地：提案所引文件名 `release-closing-checklist.template.md` 对齐实际命名 `release-closing-checklist-template.md`；钩子 1 落点经拍板由提案所写「`ai/prompts/review/` 评审 checklist」重拟至输入评审与文档生成执行层（review/ 目录无需求评审专属文件）。MECH/TOOL 登记：免（无新治理机制 / 无新脚本工具，基线文件是参考性资产非机制，#661 先例同判）。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + L3 e2e 回归（`bash scripts/e2e-sync-check.sh` + 人工项 R4-R6 + e2e 报告落盘）+ CI template-check；minor 判据：新增同步清单文件（新下游采用面）+ 需求阶段新增确认动作（推荐工作流变化）。
+
+## v1.86.13（2026-12-19）
+
+PATCH 单回流提案（web-ui-knowledge-base 回流 issue #698「TEMPLATE-UPGRADE: UI 知识两仓分工补下行引用方向（收集层仓进入参考分析 scope）」；C1 2026-12-19 triage 引用核实属实——ui-knowledge README §9.1 已有向上回流三件事而下行引用方向缺失，未声明收集层仓的项目行为零变化；用户拍板「Batch 2 并入同版」——7 文件内容级修改，零新增文件）：
+
+- **`template-docs/ui-knowledge/README.md` §9.1**：「项目回流三件事」后追加下行引用段——项目声明族群收集层仓（`ai/project-rules.md` §2.6）后，参考分析 scope 读取范围除核心层外含该收集层仓，引用纪律复用既有证据体系（引用记录 ID 与证据等级、D 级只作发散等）；收集层仓仍不在模板同步范围。
+- **`ai/document-lifecycle-rules.md` §5.2.1 知识来源指针**：scope 读取括注追加「项目声明了族群收集层仓并在 `ai/project-rules.md` §2.6 声明时，scope 读取含该收集层仓」。
+- **`ai/doc-standards/ui-prototype-strategy.md` §5 默认基线表**：表后加注——有收集层仓时基线先以该仓命中记录（含证据等级与适用边界）为依据，行业常用基线仅在其无命中或未建仓 / 未声明时使用（基线表管「无参考时给什么」，本注管「有收集层仓时先查什么」，前置分支关系）。
+- **`ai/doc-standards/frontend-interaction.md` §5 审计 checklist +1 行**：「项目声明了族群收集层仓时，参考分析是否已将其纳入 scope 读取并引用命中记录 ID（未建仓 / 未声明则本项不适用）」。
+- **`ai/doc-standards/project-rules.md` §4 新增 §2.6 族群收集层仓声明（如适用）**：可选声明字段（仓名 owner/repo / 收录范围 / 消费入口 / 使用纪律），不进初始化必填检查清单；种子实例 `ai/project-rules.md` 同步补 §2.6 骨架（字段规范与种子一致性，§2.3 先例）。
+- **Batch 2（执行层传导，并入同版）**：`ai/commands/ui-prototype-exploration.md`（必读清单 + 执行流程 2）与 `ai/prompts/docs/22-ui-prototype-exploration.md`（必读清单 + 执行要求 2）的 scope 读取语句追加「项目声明族群收集层仓时含该收集层仓」。
+- 边界：7 文件均为同步清单内既有文件的内容级修改，`template-sync.json` 不动（零新增文件条目）；无脚本、无 CI、无自检断言变更；可选声明字段向后兼容；免 MECH/TOOL 登记（无新机制无新脚本，#661 先例同判）。triage 校正随本 PR 落地：提案措辞「行业惯例基线」按现行文本对齐为「行业常用基线」。
+
+验证：md-clean 触达面 + `git diff --check` + `check-template.sh --summary` 全量自检 + CI template-check；patch 判据：既有同步文件内容级修改 + 可选声明字段，无新能力层级 / 下游采用面 / 迁移（PATCH 豁免 e2e 回归）。
+
 ## v1.86.12（2026-12-15）
 
 PATCH 单回流提案（LUMEN_demo_T2.1 回流 issue #691「评估维度补『新功能 × 既有全局行为』交互矩阵检查项」；C1 2026-12-15 triage 引用核实属实——与 §5.1 六问互补不重复（六问管「模块能否开工」，本项管「评估维度枚举完整性」），`ai/` 全域检索确认无同款检查项；实例：文档多标签改造把旧单选清空语义机械映射为新状态域语义，切换空间清空用户工作集且持久化被覆盖写掉，需独立批次修复；用户拍板「都按建议办」——落点 `ai/doc-standards/frontend-interaction.md`）：

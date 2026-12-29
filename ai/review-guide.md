@@ -40,6 +40,7 @@
 | 文档专属维度（字段 / 矩阵 / 审计项 / 禁止项） | `ai/doc-standards/<doc>.md`（00-09、design-doc、frontend-interaction、ui-prototype-strategy、project-rules） |
 | 阶段交付物档位判据 | `ai/doc-standards/stage-exit-baseline.md` |
 | 模块可驱动性（六问）/ 验证分层 / 验收留痕 | `ai/implementation-lifecycle-rules.md` §5.1 / §6 / §7 |
+| 方案 / 设计定稿前评审分层（Tier 0 独立成轮 / Tier 1 独立上下文 / Tier 2 跨模型） | `ai/implementation-lifecycle-rules.md` §5.2 |
 | 实现合规审查维度 | `ai/prompts/review/03-project-review.md`（维度源：`ai/global-rules.md` §4） |
 | 领域专属规则（领域路线） | `ai/doc-standards/domain-rules.md` 规范基线 + 领域仓自持 `ai/domain-rules.md` 种子实例 |
 
@@ -65,6 +66,7 @@
 - **engineering-diagram-review（v1.57.1，已归档）**：图表四维度与 doc-standards 04/06/07 关键图字段由该提案落地；本文件只收拢入口，不重复定义。
 - **E1-E6 与阶段出口对照**：`ai/document-lifecycle-rules.md` §2 / §2.1 定义评估动作与对照物；本文件只补「时点 × 触发条件 × 命令」索引。
 - **需求 / 设计语义评审与评审范围确认门（v1.85.3 / v1.86.0，issue #646）**：互补——本文件管「时点 × 触发条件 × 命令」；确认门（三评审命令第 0 步，v1.85.3）管评审执行前的范围对齐；语义评审（`ai/prompts/review/25-semantic-review.md`）管结构审计之外的需求 / 设计语义核查，触发入口为确认门选中「语义」维度。
+- **方案 / 设计评审分层（v1.87.3 / v1.88.1，issue #713 / #719）**：互补——本文件管「阶段时点 × 评审命令」索引（评审动作在文档链）；评审分层（`ai/implementation-lifecycle-rules.md` §5.2）管方案呈报与设计文档定稿前的自评审档位（Tier 0 独立成轮 / Tier 1 独立上下文 / Tier 2 跨模型），属流程纪律、非评审命令。
 
 ## 6. 剖面裁剪
 
