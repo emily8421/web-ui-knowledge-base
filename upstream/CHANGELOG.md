@@ -9,6 +9,23 @@
 
 模板版本采用三段式 `vMAJOR.MINOR.PATCH`，以根目录 `VERSION` 为单一审计入口。版本是发布边界，不是提案数量边界；提案收件箱增长不触发版本递增，只有合并到同步范围内并改变模板行为或下游同步判断的 PR 才判断 `PATCH / MINOR / MAJOR`。`ai/global-rules.md` 顶部仅记录全局规则自身版本。
 
+## v1.89.0（2026-12-29）
+
+MINOR UI 反 AI 味判定基线（派生项目回流 issue #729，LUMEN_demo_T2.1 回流；2026-12-29 C1 triage 通过，维护者拍板 P1-P4 全按 AI 建议——独立标准件 / MINOR / skill 薄壳不上游 / 对照纪律落点 web-fullstack-profile）：
+
+- **新增 `ai/doc-standards/ui-anti-slop-baseline.md`**：UI 产出评审「默认生成痕迹」判定维度（反 AI 味）——五信号族判定表（① 默认脸 / ② 假完成度 / ③ 交互失真 / ④ 文案 AI 腔 / ⑤ 体系失配，每族 pass 判据 + 典型反信号 + 项目侧配套锚点）+ 去项目化实例校准集 8 例（附漏网链路，可证伪锚点方法与评审分层 Tier 0 ③ 同源）+ Tier 0 对照时机（增量 UI 五族全对照 / 触碰面顺带对照 ②③④⑤，任务卡留一行对照结论）+ Tier 1 UI lens 指令片段 + 力度边界（advisory 无 CI 断言；面向增量与触碰面，不做全站存量回溯）+ 与既有规则去重节（评审分层 / frontend-interaction / ui-knowledge 知识层 / stage-exit-baseline 四向正交声明）。
+- **`ai/implementation-lifecycle-rules.md` §5.2 两处**：Tier 1 评审输入清单增强段追加 UI lens 一句（评审员指令追加反 AI 味维度，findings 增设「AI 味」类目，逐条附族编号与证据位置）；来源注记段追加 #729 增量来源与校正注记（提案起草时引 #725/#726 为「在途」，gh 实查两 issue 已随 v1.88.3 CLOSED COMPLETED，正交结论不受影响）。
+- **`ai/review-guide.md` §2 +1 行**：评审标准索引挂反 AI 味基线指针。
+- **`template-docs/profiles/web-fullstack-profile.md` §7 +1 段**：UI 产出前五族对照纪律（任务卡留对照结论；触碰批顺带对照 ②③④⑤；advisory）。
+- **`ai/doc-standards/frontend-interaction.md` +1 句**：与反 AI 味基线的正交指针（本标准管交互设计文档写什么，基线管 UI 产出是否经过设计）。
+- **同步清单与自检**：`template-sync.json` files_all 登记 +1；`check-template.sh` fixture standalone-standards 清单 + 计数断言 12→13 + 防滞后断言 ×3（sync-list 登记 / review-guide 索引指针 / implementation-lifecycle UI lens 指针在场——#439 v1.73.0 先例同形态）。
+- **镜像随批入库**：`_governance/_proposals/_remote-issues/issue-729.md`（2026-12-29 镜像，fidelity 核对通过）。
+- **三件套**：v1.89.0。
+
+边界：skill 触发薄壳（`.claude/skills/` 形态）不上游分发——模板不预置 `.claude` 内容属现状边界，判定表成文后各项目自建薄壳成本低（triage 拍板）；无脚本逻辑变更、无新增 CI 门；基线 advisory 不强制，不采用的项目零影响。
+
+验证：`git diff --check` + `check-markdown-clean` 触达面 + `check-template.sh` 全量自检（fixture 计数与防滞后断言随批核对）+ MINOR 发版门 L3 e2e 回归（`e2e-sync-check.sh` + 人工项 + 报告入库）+ CI template-check。MINOR 判据：新增 doc-standards 标准件 = 同步清单 +1 文件新增下游采用面（#439 v1.73.0 stage-exit-baseline 判例同量级）。
+
 ## v1.88.4（2026-12-28）
 
 PATCH 领域层生命周期骨架连接件（模板维护者提案 `TEMPLATE-UPGRADE-domain-lifecycle-skeleton.md`，2026-12-28 拍板 P1-P4 全按 AI 建议后实施；三层布局与多领域语义不重开 domain-layout 提案 C-001~C-005 任何裁决，纯文档连接件 + 状态订正）：

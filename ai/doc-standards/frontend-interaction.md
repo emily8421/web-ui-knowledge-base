@@ -3,7 +3,7 @@
 > Sync notice: This file is maintained by `ai-project-template` and may be overwritten when a derived project syncs template methodology.
 > Do not edit it directly in derived projects; propose reusable changes in `_governance/_proposals/` and upstream them to the template repository.
 
-本文件定义 `docs/design/frontend-interaction.md` 或 `docs/design/*interaction*.md` 的细粒度标准。它是 `ai/doc-standards/design-doc.md` 的页面 / 交互型补充，不替代 `03/04/05/07/08/09`，也不替代通用 `docs/design/*` 详细设计标准。
+本文件定义 `docs/design/frontend-interaction.md` 或 `docs/design/*interaction*.md` 的细粒度标准。它是 `ai/doc-standards/design-doc.md` 的页面 / 交互型补充，不替代 `03/04/05/07/08/09`，也不替代通用 `docs/design/*` 详细设计标准。UI 产出的「默认生成痕迹」（反 AI 味）评审判定维度见 `ai/doc-standards/ui-anti-slop-baseline.md`——与本标准正交：本标准管交互设计文档写什么，该基线管 UI 产出是否经过设计。
 
 ## 1. 适用范围与触发条件
 
