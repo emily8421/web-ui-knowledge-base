@@ -39,6 +39,7 @@
 | 图表审核四维度 + 图表体系评审清单 | `ai/document-lifecycle-rules.md` §13 |
 | 文档专属维度（字段 / 矩阵 / 审计项 / 禁止项） | `ai/doc-standards/<doc>.md`（00-09、design-doc、frontend-interaction、ui-prototype-strategy、project-rules） |
 | 阶段交付物档位判据 | `ai/doc-standards/stage-exit-baseline.md` |
+| UI 默认生成痕迹判定（反 AI 味五信号族） | `ai/doc-standards/ui-anti-slop-baseline.md` |
 | 模块可驱动性（六问）/ 验证分层 / 验收留痕 | `ai/implementation-lifecycle-rules.md` §5.1 / §6 / §7 |
 | 方案 / 设计定稿前评审分层（Tier 0 独立成轮 / Tier 1 独立上下文 / Tier 2 跨模型） | `ai/implementation-lifecycle-rules.md` §5.2 |
 | 实现合规审查维度 | `ai/prompts/review/03-project-review.md`（维度源：`ai/global-rules.md` §4） |
